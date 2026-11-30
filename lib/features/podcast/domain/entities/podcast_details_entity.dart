@@ -14,7 +14,10 @@ class PodcastDetailsEntity extends Equatable {
   final String imageUrl;
   final String videoUrl;
   final String? embedSrc;
+  final bool isPortrait;
   final String webUrl;
+  final int photosCount;
+  final List<PodcastPhotoEntity> photos;
   final List<PodcastEpisodeEntitySummary> moreEpisodes;
 
   const PodcastDetailsEntity({
@@ -29,7 +32,10 @@ class PodcastDetailsEntity extends Equatable {
     required this.imageUrl,
     required this.videoUrl,
     this.embedSrc,
+    this.isPortrait = false,
     required this.webUrl,
+    this.photosCount = 0,
+    this.photos = const [],
     this.moreEpisodes = const [],
   });
 
@@ -46,9 +52,25 @@ class PodcastDetailsEntity extends Equatable {
         imageUrl,
         videoUrl,
         embedSrc,
+        isPortrait,
         webUrl,
+        photosCount,
+        photos,
         moreEpisodes,
       ];
+}
+
+class PodcastPhotoEntity extends Equatable {
+  final int id;
+  final String imageUrl;
+
+  const PodcastPhotoEntity({
+    required this.id,
+    required this.imageUrl,
+  });
+
+  @override
+  List<Object?> get props => [id, imageUrl];
 }
 
 class PodcastEpisodeEntitySummary extends Equatable {

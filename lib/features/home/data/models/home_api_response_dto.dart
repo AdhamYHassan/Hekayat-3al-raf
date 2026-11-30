@@ -356,6 +356,9 @@ class MomentDto {
   final String description;
   final String? image;
   final String? video;
+  final String? videoUrl;
+  final String? embedSrc;
+  final bool isPortrait;
   final String url;
   final String created;
 
@@ -366,11 +369,15 @@ class MomentDto {
     required this.description,
     this.image,
     this.video,
+    this.videoUrl,
+    this.embedSrc,
+    this.isPortrait = false,
     required this.url,
     required this.created,
   });
 
   factory MomentDto.fromJson(Map<String, dynamic> json) {
+    final videoEmbed = json['video_embed'] as Map<String, dynamic>?;
     return MomentDto(
       id: json['id'] as int? ?? 0,
       kind: json['kind'] as String? ?? 'photo',
@@ -378,6 +385,9 @@ class MomentDto {
       description: json['description'] as String? ?? '',
       image: json['image'] as String?,
       video: json['video'] as String?,
+      videoUrl: json['video_url'] as String?,
+      embedSrc: videoEmbed?['src'] as String?,
+      isPortrait: videoEmbed?['portrait'] as bool? ?? false,
       url: json['url'] as String? ?? '',
       created: json['created'] as String? ?? '',
     );

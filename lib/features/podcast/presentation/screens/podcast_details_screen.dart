@@ -167,6 +167,7 @@ class _PodcastDetailsView extends StatelessWidget {
                         PodcastSmartVideoPlayerCard(
                           videoUrl: podcast.videoUrl,
                           embedSrc: podcast.embedSrc,
+                          isPortrait: podcast.isPortrait,
                           title: podcast.title,
                           thumbnailUrl: podcast.imageUrl,
                         ),
@@ -202,6 +203,95 @@ class _PodcastDetailsView extends StatelessWidget {
                                 color: ColorManager.paper200,
                                 height: 1.7,
                               ),
+                            ),
+                          ),
+                        ],
+
+                        // 5. Episode Photos Gallery (if present in API)
+                        if (podcast.photos.isNotEmpty) ...[
+                          SizedBox(height: 24.h),
+                          Text(
+                            'podcast.episode_photos'.tr(),
+                            style: AppFonts.alexandria(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ColorManager.paper100,
+                            ),
+                          ),
+                          SizedBox(height: 12.h),
+                          SizedBox(
+                            height: 120.h,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: podcast.photos.length,
+                              separatorBuilder: (context, index) =>
+                                  SizedBox(width: 10.w),
+                              itemBuilder: (context, index) {
+                                final photo = podcast.photos[index];
+                                return InkWell(
+                                  onTap: () {
+                                    // Open photo viewer
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => Dialog(
+                                        backgroundColor: Colors.transparent,
+                                        insetPadding: EdgeInsets.all(12.w),
+                                        child: Stack(
+                                          alignment: Alignment.topRight,
+                                          children: [
+                                            Center(
+                                              child: InteractiveViewer(
+                                                minScale: 0.8,
+                                                maxScale: 4.0,
+                                                child: ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(12.r),
+                                                  child: AppCachedNetworkImage(
+                                                    imageUrl: photo.imageUrl,
+                                                    fit: BoxFit.contain,
+                                                    memCacheWidth: 1080,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            IconButton(
+                                              onPressed: () =>
+                                                  Navigator.of(context).pop(),
+                                              icon: const Icon(
+                                                CupertinoIcons.xmark_circle_fill,
+                                                color: Colors.white,
+                                                size: 30,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  child: Container(
+                                    width: 160.w,
+                                    decoration: BoxDecoration(
+                                      color: ColorManager.primaryLight,
+                                      borderRadius: BorderRadius.circular(10.r),
+                                      border: Border.all(
+                                        color: ColorManager.goldLight
+                                            .withValues(alpha: 0.3),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(9.r),
+                                      child: AppCachedNetworkImage(
+                                        imageUrl: photo.imageUrl,
+                                        fit: BoxFit.cover,
+                                        memCacheWidth: 320,
+                                        memCacheHeight: 240,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],

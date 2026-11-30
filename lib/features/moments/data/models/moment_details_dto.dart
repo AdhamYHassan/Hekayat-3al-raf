@@ -38,6 +38,9 @@ class MomentDetailsDto extends Equatable {
   final String description;
   final String? image;
   final String? video;
+  final String? videoUrl;
+  final String? embedSrc;
+  final bool isPortrait;
   final String url;
   final String created;
   final List<MomentDto> more;
@@ -49,12 +52,16 @@ class MomentDetailsDto extends Equatable {
     required this.description,
     this.image,
     this.video,
+    this.videoUrl,
+    this.embedSrc,
+    this.isPortrait = false,
     required this.url,
     required this.created,
     required this.more,
   });
 
   factory MomentDetailsDto.fromJson(Map<String, dynamic> json) {
+    final videoEmbed = json['video_embed'] as Map<String, dynamic>?;
     return MomentDetailsDto(
       id: json['id'] as int? ?? 0,
       kind: json['kind'] as String? ?? 'photo',
@@ -62,9 +69,13 @@ class MomentDetailsDto extends Equatable {
       description: json['description'] as String? ?? '',
       image: json['image'] as String?,
       video: json['video'] as String?,
+      videoUrl: json['video_url'] as String?,
+      embedSrc: videoEmbed?['src'] as String?,
+      isPortrait: videoEmbed?['portrait'] as bool? ?? false,
       url: json['url'] as String? ?? '',
       created: json['created'] as String? ?? '',
-      more: (json['more'] as List<dynamic>?)
+      more:
+          (json['more'] as List<dynamic>?)
               ?.map((e) => MomentDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
@@ -76,26 +87,37 @@ class MomentDetailsDto extends Equatable {
         ? MomentKind.video
         : MomentKind.photo;
 
+    final effectiveVideoUrl = (video != null && video!.isNotEmpty)
+        ? video
+        : videoUrl;
+
     return MomentDetailsEntity(
       id: id,
       kind: momentKind,
       title: title,
       description: description,
       imageUrl: image,
-      videoUrl: video,
+      videoUrl: effectiveVideoUrl,
+      embedSrc: embedSrc,
+      isPortrait: isPortrait,
       webUrl: url,
       created: created,
       moreMoments: more.map((m) {
         final k = m.kind.toLowerCase() == 'video'
             ? MomentKind.video
             : MomentKind.photo;
+        final mEffectiveVideo = (m.video != null && m.video!.isNotEmpty)
+            ? m.video
+            : m.videoUrl;
         return MomentFeedItemEntity(
           id: m.id,
           kind: k,
           title: m.title,
           description: m.description,
           imageUrl: m.image,
-          videoUrl: m.video,
+          videoUrl: mEffectiveVideo,
+          embedSrc: m.embedSrc,
+          isPortrait: m.isPortrait,
           webUrl: m.url,
           created: m.created,
         );
@@ -105,14 +127,17 @@ class MomentDetailsDto extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        kind,
-        title,
-        description,
-        image,
-        video,
-        url,
-        created,
-        more,
-      ];
+    id,
+    kind,
+    title,
+    description,
+    image,
+    video,
+    videoUrl,
+    embedSrc,
+    isPortrait,
+    url,
+    created,
+    more,
+  ];
 }

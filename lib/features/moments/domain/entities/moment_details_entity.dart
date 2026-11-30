@@ -9,6 +9,8 @@ class MomentDetailsEntity extends Equatable {
   final String description;
   final String? imageUrl;
   final String? videoUrl;
+  final String? embedSrc;
+  final bool isPortrait;
   final String webUrl;
   final String created;
   final List<MomentFeedItemEntity> moreMoments;
@@ -20,6 +22,8 @@ class MomentDetailsEntity extends Equatable {
     required this.description,
     this.imageUrl,
     this.videoUrl,
+    this.embedSrc,
+    this.isPortrait = false,
     required this.webUrl,
     required this.created,
     this.moreMoments = const [],
@@ -33,6 +37,8 @@ class MomentDetailsEntity extends Equatable {
         description,
         imageUrl,
         videoUrl,
+        embedSrc,
+        isPortrait,
         webUrl,
         created,
         moreMoments,

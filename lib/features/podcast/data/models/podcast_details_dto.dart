@@ -38,7 +38,10 @@ class PodcastDetailsDto {
   final String image;
   final String videoUrl;
   final String? embedSrc;
+  final bool isPortrait;
   final String url;
+  final int photosCount;
+  final List<PodcastPhotoDto> photos;
   final List<PodcastEpisodeSummaryDto> more;
 
   const PodcastDetailsDto({
@@ -53,7 +56,10 @@ class PodcastDetailsDto {
     required this.image,
     required this.videoUrl,
     this.embedSrc,
+    this.isPortrait = false,
     required this.url,
+    this.photosCount = 0,
+    this.photos = const [],
     required this.more,
   });
 
@@ -71,7 +77,13 @@ class PodcastDetailsDto {
       image: json['image'] as String? ?? '',
       videoUrl: json['video_url'] as String? ?? '',
       embedSrc: videoEmbed?['src'] as String?,
+      isPortrait: videoEmbed?['portrait'] as bool? ?? false,
       url: json['url'] as String? ?? '',
+      photosCount: json['photos_count'] as int? ?? 0,
+      photos: (json['photos'] as List<dynamic>?)
+              ?.map((e) => PodcastPhotoDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
       more: (json['more'] as List<dynamic>?)
               ?.map(
                 (e) => PodcastEpisodeSummaryDto.fromJson(
@@ -96,8 +108,35 @@ class PodcastDetailsDto {
       imageUrl: image,
       videoUrl: videoUrl,
       embedSrc: embedSrc,
+      isPortrait: isPortrait,
       webUrl: url,
+      photosCount: photosCount,
+      photos: photos.map((p) => p.toDomain()).toList(),
       moreEpisodes: more.map((e) => e.toDomain()).toList(),
+    );
+  }
+}
+
+class PodcastPhotoDto {
+  final int id;
+  final String image;
+
+  const PodcastPhotoDto({
+    required this.id,
+    required this.image,
+  });
+
+  factory PodcastPhotoDto.fromJson(Map<String, dynamic> json) {
+    return PodcastPhotoDto(
+      id: json['id'] as int? ?? 0,
+      image: json['image'] as String? ?? '',
+    );
+  }
+
+  PodcastPhotoEntity toDomain() {
+    return PodcastPhotoEntity(
+      id: id,
+      imageUrl: image,
     );
   }
 }

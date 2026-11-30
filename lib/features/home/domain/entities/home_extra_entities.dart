@@ -98,6 +98,8 @@ class MomentFeedItemEntity extends Equatable {
   final String description;
   final String? imageUrl;
   final String? videoUrl;
+  final String? embedSrc;
+  final bool isPortrait;
   final String webUrl;
   final String created;
 
@@ -108,6 +110,8 @@ class MomentFeedItemEntity extends Equatable {
     required this.description,
     this.imageUrl,
     this.videoUrl,
+    this.embedSrc,
+    this.isPortrait = false,
     required this.webUrl,
     required this.created,
   });
@@ -120,6 +124,8 @@ class MomentFeedItemEntity extends Equatable {
         description,
         imageUrl,
         videoUrl,
+        embedSrc,
+        isPortrait,
         webUrl,
         created,
       ];

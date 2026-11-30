@@ -9,11 +9,15 @@ import 'package:hekayat_3al_raf/core/theming/font_manager.dart';
 import 'package:hekayat_3al_raf/core/widgets/app_cached_network_image.dart';
 import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_video_player_card.dart';
 
-/// Smart Video Surface that detects YouTube / Web Embed vs Direct Video MP4.
-/// 100% compliant with Apple App Store and Google Play policies.
+/// Smart Video Surface that dynamically routes between:
+/// 1. Native High-Performance Video Player (`StoryVideoPlayerCard`) for Direct MP4 & Google Drive Streams.
+/// 2. Responsive Web Embed (`WebViewWidget`) for YouTube, Instagram, Vimeo, and Web Iframes.
+///
+/// Complies with Apple App Store and Google Play video playback policies.
 class PodcastSmartVideoPlayerCard extends StatefulWidget {
   final String videoUrl;
   final String? embedSrc;
+  final bool isPortrait;
   final String title;
   final String thumbnailUrl;
 
@@ -21,6 +25,7 @@ class PodcastSmartVideoPlayerCard extends StatefulWidget {
     super.key,
     required this.videoUrl,
     this.embedSrc,
+    this.isPortrait = false,
     required this.title,
     required this.thumbnailUrl,
   });
@@ -36,12 +41,83 @@ class _PodcastSmartVideoPlayerCardState
   bool _isPlayingEmbed = false;
   bool _isLoadingEmbed = false;
 
+  @override
+  void didUpdateWidget(covariant PodcastSmartVideoPlayerCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.videoUrl != widget.videoUrl ||
+        oldWidget.embedSrc != widget.embedSrc) {
+      _webViewController = null;
+      _isPlayingEmbed = false;
+      _isLoadingEmbed = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _webViewController = null;
+    super.dispose();
+  }
+
+  /// Extracts Google Drive File ID if URL is from drive.google.com
+  String? get _driveFileId {
+    final urls = [widget.videoUrl, widget.embedSrc ?? ''];
+    for (final candidate in urls) {
+      if (candidate.isEmpty) continue;
+      final uri = Uri.tryParse(candidate);
+      if (uri != null && uri.host.contains('drive.google.com')) {
+        if (uri.path.contains('/file/d/')) {
+          final segments = uri.path.split('/file/d/');
+          if (segments.length > 1) {
+            return segments.last.split('/').first.split('?').first;
+          }
+        }
+        if (uri.queryParameters.containsKey('id')) {
+          return uri.queryParameters['id'];
+        }
+      }
+    }
+    return null;
+  }
+
+  /// Resolves the streamable URL for Google Drive files
+  String? get _googleDriveStreamUrl {
+    final fileId = _driveFileId;
+    if (fileId != null && fileId.isNotEmpty) {
+      return 'https://drive.usercontent.google.com/download?id=$fileId&export=download';
+    }
+    return null;
+  }
+
   bool get _isYouTube {
     final url = widget.videoUrl.toLowerCase();
     final embed = (widget.embedSrc ?? '').toLowerCase();
     return url.contains('youtube.com') ||
         url.contains('youtu.be') ||
         embed.contains('youtube');
+  }
+
+  String get _externalButtonLabel {
+    if (_isYouTube) {
+      return 'podcast.open_youtube'.tr();
+    }
+    return 'podcast.open_external'.tr();
+  }
+
+  /// Determines if video must be loaded via Web Iframe (e.g., YouTube, Instagram, Vimeo).
+  /// Google Drive files can be streamed natively!
+  bool get _requiresWebEmbed {
+    if (_driveFileId != null) {
+      return false; // Route Google Drive to native video player streaming
+    }
+    if (widget.embedSrc != null && widget.embedSrc!.isNotEmpty) {
+      return true;
+    }
+    final url = widget.videoUrl.toLowerCase();
+    return url.contains('youtube.com') ||
+        url.contains('youtu.be') ||
+        url.contains('instagram.com') ||
+        url.contains('vimeo.com') ||
+        url.contains('facebook.com');
   }
 
   String get _effectiveEmbedUrl {
@@ -72,7 +148,12 @@ class _PodcastSmartVideoPlayerCardState
     });
 
     final embedUrl = _effectiveEmbedUrl;
-    // Construct valid HTML document with proper referrer and origins to eliminate Error 153
+    final sep = embedUrl.contains('?') ? '&' : '?';
+    final isYt = embedUrl.contains('youtube') || embedUrl.contains('youtu.be');
+    final iframeSrc = isYt
+        ? '$embedUrl${sep}autoplay=1&playsinline=1&enablejsapi=1&origin=https://hekayat3alraf.com'
+        : embedUrl;
+
     final htmlContent = '''
 <!DOCTYPE html>
 <html>
@@ -87,8 +168,8 @@ class _PodcastSmartVideoPlayerCardState
 </head>
 <body>
   <iframe
-    src="$embedUrl?autoplay=1&playsinline=1&enablejsapi=1&origin=https://hekayat3alraf.com"
-    title="YouTube video player"
+    src="$iframeSrc"
+    title="Video player"
     frameborder="0"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     referrerpolicy="strict-origin-when-cross-origin"
@@ -129,20 +210,80 @@ class _PodcastSmartVideoPlayerCardState
 
   @override
   Widget build(BuildContext context) {
-    // If not YouTube, use the high-performance local video player card
-    if (!_isYouTube && widget.videoUrl.isNotEmpty) {
-      return StoryVideoPlayerCard(
-        videoUrl: widget.videoUrl,
-        title: widget.title,
+    // 1. Google Drive or Direct Video MP4: Use the high-performance native video player card!
+    final driveStreamUrl = _googleDriveStreamUrl;
+    if (driveStreamUrl != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StoryVideoPlayerCard(
+            videoUrl: driveStreamUrl,
+            title: widget.title,
+          ),
+          SizedBox(height: 8.h),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: _openExternalLink,
+              icon: Icon(
+                CupertinoIcons.arrow_up_right_square,
+                size: 14.sp,
+                color: ColorManager.goldLight,
+              ),
+              label: Text(
+                _externalButtonLabel,
+                style: AppFonts.ibmPlexSansArabic(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w500,
+                  color: ColorManager.goldLight,
+                ),
+              ),
+            ),
+          ),
+        ],
       );
     }
 
-    // YouTube Embed Player surface
+    if (!_requiresWebEmbed && widget.videoUrl.isNotEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StoryVideoPlayerCard(
+            videoUrl: widget.videoUrl,
+            title: widget.title,
+          ),
+          SizedBox(height: 8.h),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: _openExternalLink,
+              icon: Icon(
+                CupertinoIcons.arrow_up_right_square,
+                size: 14.sp,
+                color: ColorManager.goldLight,
+              ),
+              label: Text(
+                _externalButtonLabel,
+                style: AppFonts.ibmPlexSansArabic(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w500,
+                  color: ColorManager.goldLight,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final playerHeight = widget.isPortrait ? 440.h : 220.h;
+
+    // 2. Web Embed Surface (YouTube, Instagram, Vimeo)
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 220.h,
+          height: playerHeight,
           decoration: BoxDecoration(
             color: ColorManager.primaryLight,
             borderRadius: BorderRadius.circular(12.r),
@@ -159,7 +300,7 @@ class _PodcastSmartVideoPlayerCardState
                     imageUrl: widget.thumbnailUrl,
                     fit: BoxFit.cover,
                     memCacheWidth: 720,
-                    memCacheHeight: 440,
+                    memCacheHeight: widget.isPortrait ? 880 : 440,
                   ),
                   Container(
                     decoration: const BoxDecoration(
@@ -245,7 +386,7 @@ class _PodcastSmartVideoPlayerCardState
               color: ColorManager.goldLight,
             ),
             label: Text(
-              'podcast.open_youtube'.tr(),
+              _externalButtonLabel,
               style: AppFonts.ibmPlexSansArabic(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w500,

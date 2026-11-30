@@ -145,12 +145,16 @@ class _MomentDetailsView extends StatelessWidget {
 
                         // 3. Media Card (Smart Video Player if video, or tap-to-fullscreen if photo)
                         if (moment.kind == MomentKind.video &&
-                            moment.videoUrl != null &&
-                            moment.videoUrl!.isNotEmpty)
+                            ((moment.videoUrl != null &&
+                                    moment.videoUrl!.isNotEmpty) ||
+                                (moment.embedSrc != null &&
+                                    moment.embedSrc!.isNotEmpty)))
                           Padding(
                             padding: EdgeInsets.only(bottom: 4.h),
                             child: PodcastSmartVideoPlayerCard(
-                              videoUrl: moment.videoUrl!,
+                              videoUrl: moment.videoUrl ?? '',
+                              embedSrc: moment.embedSrc,
+                              isPortrait: moment.isPortrait,
                               title: moment.title,
                               thumbnailUrl: moment.imageUrl ?? '',
                             ),
@@ -166,6 +170,8 @@ class _MomentDetailsView extends StatelessWidget {
                                 description: moment.description,
                                 imageUrl: moment.imageUrl,
                                 videoUrl: moment.videoUrl,
+                                embedSrc: moment.embedSrc,
+                                isPortrait: moment.isPortrait,
                                 webUrl: moment.webUrl,
                                 created: moment.created,
                               );
@@ -296,12 +302,165 @@ class _MomentDetailsView extends StatelessWidget {
                             ),
                           ),
                         ],
+
+                        // 5. More Moments (if present in API response)
+                        if (moment.moreMoments.isNotEmpty) ...[
+                          SizedBox(height: 24.h),
+                          Text(
+                            'moments.more_moments'.tr(),
+                            style: AppFonts.alexandria(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ColorManager.paper100,
+                            ),
+                          ),
+                          SizedBox(height: 12.h),
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: moment.moreMoments.length,
+                            separatorBuilder: (context, index) =>
+                                SizedBox(height: 10.h),
+                            itemBuilder: (context, index) {
+                              final item = moment.moreMoments[index];
+                              return _MoreMomentCard(
+                                moment: item,
+                                onTap: () {
+                                  context.push(
+                                    Routes.momentDetails,
+                                    extra: {'id': item.id},
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ],
+
                         SizedBox(height: 24.h),
                       ],
                     ),
                   );
                 },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MoreMomentCard extends StatelessWidget {
+  final MomentFeedItemEntity moment;
+  final VoidCallback onTap;
+
+  const _MoreMomentCard({
+    required this.moment,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Container(
+        padding: EdgeInsets.all(8.w),
+        decoration: BoxDecoration(
+          color: ColorManager.primaryLight,
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(
+            color: ColorManager.goldLight.withValues(alpha: 0.15),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6.r),
+              child: SizedBox(
+                width: 72.w,
+                height: 52.h,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (moment.imageUrl != null && moment.imageUrl!.isNotEmpty)
+                      AppCachedNetworkImage(
+                        imageUrl: moment.imageUrl!,
+                        fit: BoxFit.cover,
+                        memCacheWidth: 200,
+                        memCacheHeight: 150,
+                      )
+                    else
+                      Container(
+                        color: ColorManager.primary,
+                        child: Center(
+                          child: Icon(
+                            moment.kind == MomentKind.video
+                                ? CupertinoIcons.videocam_fill
+                                : CupertinoIcons.photo_fill,
+                            size: 20.sp,
+                            color: ColorManager.goldLight.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ),
+                    if (moment.kind == MomentKind.video)
+                      Center(
+                        child: Container(
+                          padding: EdgeInsets.all(4.w),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            CupertinoIcons.play_arrow_solid,
+                            size: 10.sp,
+                            color: ColorManager.goldLight,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    moment.title.isNotEmpty
+                        ? moment.title
+                        : (moment.kind == MomentKind.video
+                            ? 'moments.kind_video'.tr()
+                            : 'moments.kind_photo'.tr()),
+                    style: AppFonts.alexandria(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: ColorManager.paper100,
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (moment.created.isNotEmpty) ...[
+                    SizedBox(height: 4.h),
+                    Text(
+                      moment.created.split('T').first,
+                      style: AppFonts.ibmPlexSansArabic(
+                        fontSize: 10.sp,
+                        color: ColorManager.paper400,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Icon(
+              CupertinoIcons.chevron_back,
+              size: 14.sp,
+              color: ColorManager.paper400,
             ),
           ],
         ),

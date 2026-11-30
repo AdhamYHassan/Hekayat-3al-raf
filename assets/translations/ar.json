@@ -170,8 +170,10 @@
     "tag": "بودكاست",
     "watch_episode": "مشاهدة الحلقة",
     "open_youtube": "فتح على YouTube",
+    "open_external": "فتح الرابط الخارجي",
     "guest_label": "الضيف",
     "about_episode": "عن الحلقة",
+    "episode_photos": "معرض صور الحلقة",
     "more_episodes": "حلقات أخرى",
     "details_load_error": "حدث خطأ أثناء تحميل تفاصيل البودكاست"
   },

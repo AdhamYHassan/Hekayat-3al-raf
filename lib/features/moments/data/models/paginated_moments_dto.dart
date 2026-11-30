@@ -49,7 +49,8 @@ class PaginatedMomentsDataDto extends Equatable {
       count: json['count'] as int? ?? 0,
       next: json['next'] as String?,
       previous: json['previous'] as String?,
-      results: (json['results'] as List<dynamic>?)
+      results:
+          (json['results'] as List<dynamic>?)
               ?.map((e) => MomentDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
@@ -64,13 +65,18 @@ class PaginatedMomentsDataDto extends Equatable {
         final kind = m.kind.toLowerCase() == 'video'
             ? MomentKind.video
             : MomentKind.photo;
+        final effectiveVideo = (m.video != null && m.video!.isNotEmpty)
+            ? m.video
+            : m.videoUrl;
         return MomentFeedItemEntity(
           id: m.id,
           kind: kind,
           title: m.title,
           description: m.description,
           imageUrl: m.image,
-          videoUrl: m.video,
+          videoUrl: effectiveVideo,
+          embedSrc: m.embedSrc,
+          isPortrait: m.isPortrait,
           webUrl: m.url,
           created: m.created,
         );

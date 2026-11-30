@@ -167,8 +167,10 @@
     "tag": "Podcast",
     "watch_episode": "Watch Episode",
     "open_youtube": "Open on YouTube",
+    "open_external": "Open External Link",
     "guest_label": "Guest",
     "about_episode": "About Episode",
+    "episode_photos": "Episode Photos Gallery",
     "more_episodes": "More Episodes",
     "details_load_error": "Failed to load podcast episode details"
   },
