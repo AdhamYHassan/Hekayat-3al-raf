@@ -7,6 +7,8 @@ class SharedPrefsHelper {
   static const String _fcmTokenKey = 'fcm_token';
   static const String _themeKey = 'app_theme_mode';
   static const String _localeKey = 'locale';
+  static const String _countryCodesPrefix = 'cached_country_codes_';
+  static const String _defaultCountryKey = 'cached_default_country';
 
   // 1. Initialize SharedPreferences once at startup
   static Future<void> init() async {
@@ -43,5 +45,22 @@ class SharedPrefsHelper {
 
   static String? getThemeMode() {
     return _prefs?.getString(_themeKey);
+  }
+
+  // 6. Cached country codes per locale
+  static Future<void> setCountryCodesJson(String langCode, String rawJson) async {
+    await _prefs?.setString('$_countryCodesPrefix$langCode', rawJson);
+  }
+
+  static String? getCountryCodesJson(String langCode) {
+    return _prefs?.getString('$_countryCodesPrefix$langCode');
+  }
+
+  static Future<void> setDefaultCountryCode(String code) async {
+    await _prefs?.setString(_defaultCountryKey, code);
+  }
+
+  static String getDefaultCountryCode() {
+    return _prefs?.getString(_defaultCountryKey) ?? 'EG';
   }
 }

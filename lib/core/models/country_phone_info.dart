@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:equatable/equatable.dart';
+import 'package:hekayat_3al_raf/core/helpers/shared_prefs_helper.dart';
 
 /// [CountryPhoneInfo] Value Object representing country dialing configuration
 /// with localization support and strict per-country phone validation rules.
@@ -12,6 +14,8 @@ class CountryPhoneInfo extends Equatable {
   final int maxLength;
   final RegExp validationPattern;
   final String exampleNumber;
+  final bool isPopular;
+  final String? apiLabel;
 
   const CountryPhoneInfo({
     required this.nameAr,
@@ -23,9 +27,86 @@ class CountryPhoneInfo extends Equatable {
     required this.maxLength,
     required this.validationPattern,
     required this.exampleNumber,
+    this.isPopular = false,
+    this.apiLabel,
   });
 
   String localizedName(String langCode) => langCode == 'ar' ? nameAr : nameEn;
+
+  static const Set<String> _defaultPopularCodes = {
+    'EG', 'SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'JO', 'LB',
+    'IQ', 'SY', 'PS', 'YE', 'SD', 'LY', 'TN', 'DZ', 'MA',
+  };
+
+  /// Uses API `popular` flag when dynamic config is loaded, or Arab-region defaults on offline fallback.
+  bool get isPopularEffective =>
+      _dynamicCountries.isNotEmpty ? isPopular : _defaultPopularCodes.contains(code.toUpperCase());
+
+  String displayLabel(String langCode) {
+    if (apiLabel != null && apiLabel!.isNotEmpty) {
+      return apiLabel!;
+    }
+    return '${localizedName(langCode)} ($dialCode)';
+  }
+
+  /// Generates a regional-indicator flag emoji from an ISO-2 code (e.g. 'EG' -> '🇪🇬').
+  static String flagFromCountryCode(String isoCode) {
+    final upper = isoCode.trim().toUpperCase();
+    if (upper.length != 2) return '🌐';
+    final first = upper.codeUnitAt(0);
+    final second = upper.codeUnitAt(1);
+    if (first < 65 || first > 90 || second < 65 || second > 90) return '🌐';
+    return String.fromCharCode(0x1F1E6 + (first - 65)) +
+        String.fromCharCode(0x1F1E6 + (second - 65));
+  }
+
+  /// Builds a [CountryPhoneInfo] from backend `/config/` item while preserving
+  /// strict local regex/length rules when the country exists in [supportedCountries].
+  factory CountryPhoneInfo.fromApiConfig({
+    required String code,
+    required String dialCode,
+    required String label,
+    required bool popular,
+  }) {
+    final upperCode = code.trim().toUpperCase();
+    final matched = supportedCountries.where(
+      (c) => c.code.toUpperCase() == upperCode,
+    );
+    final strippedName = label
+        .replaceAll(RegExp(r'\s*\(\+?\d+\)\s*$'), '')
+        .trim();
+
+    if (matched.isNotEmpty) {
+      final base = matched.first;
+      return CountryPhoneInfo(
+        nameAr: strippedName.isNotEmpty ? strippedName : base.nameAr,
+        nameEn: strippedName.isNotEmpty ? strippedName : base.nameEn,
+        code: upperCode,
+        dialCode: dialCode.isNotEmpty ? dialCode : base.dialCode,
+        flag: base.flag,
+        minLength: base.minLength,
+        maxLength: base.maxLength,
+        validationPattern: base.validationPattern,
+        exampleNumber: base.exampleNumber,
+        isPopular: popular,
+        apiLabel: label,
+      );
+    }
+
+    return CountryPhoneInfo(
+      nameAr: strippedName.isNotEmpty ? strippedName : upperCode,
+      nameEn: strippedName.isNotEmpty ? strippedName : upperCode,
+      code: upperCode,
+      dialCode: dialCode,
+      flag: flagFromCountryCode(upperCode),
+      minLength: 5,
+      maxLength: 15,
+      validationPattern: RegExp(r'^[0-9]{5,15}$'),
+      exampleNumber: '12345678',
+      isPopular: popular,
+      apiLabel: label,
+    );
+  }
 
   /// Returns whether the provided national subscriber number is valid for this country.
   /// Automatically strips dial code prefix or leading zero if user pasted full international format.
@@ -61,8 +142,8 @@ class CountryPhoneInfo extends Equatable {
 
     final digitsOnly = clean.replaceAll(RegExp(r'\D'), '');
     
-    // Check supported countries sorted by longest dialCode first to prevent ambiguities (+971 before +97)
-    final sorted = List<CountryPhoneInfo>.from(supportedCountries)
+    // Check active countries sorted by longest dialCode first to prevent ambiguities (+971 before +97)
+    final sorted = List<CountryPhoneInfo>.from(activeCountries)
       ..sort((a, b) => b.dialCode.length.compareTo(a.dialCode.length));
 
     for (final country in sorted) {
@@ -347,10 +428,89 @@ class CountryPhoneInfo extends Equatable {
     ),
   ];
 
-  static CountryPhoneInfo get defaultCountry => supportedCountries.first; // Egypt (+20)
+  static List<CountryPhoneInfo> _dynamicCountries = [];
+  static String _defaultCountryCode = 'EG';
+
+  /// Active list used by all pickers (API-configured countries if loaded, else static fallback).
+  static List<CountryPhoneInfo> get activeCountries =>
+      _dynamicCountries.isNotEmpty ? _dynamicCountries : supportedCountries;
+
+  static void configureDynamicCountries(
+    List<CountryPhoneInfo> countries, {
+    String defaultCode = 'EG',
+  }) {
+    if (countries.isNotEmpty) {
+      _dynamicCountries = List<CountryPhoneInfo>.unmodifiable(countries);
+    }
+    if (defaultCode.isNotEmpty) {
+      _defaultCountryCode = defaultCode.toUpperCase();
+    }
+  }
+
+  static void hydrateFromCache(String langCode) {
+    final raw = SharedPrefsHelper.getCountryCodesJson(langCode);
+    final cachedDefault = SharedPrefsHelper.getDefaultCountryCode();
+    if (raw == null || raw.isEmpty) {
+      _dynamicCountries = [];
+      _defaultCountryCode = cachedDefault;
+      return;
+    }
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      final list = decoded
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (e) => CountryPhoneInfo.fromApiConfig(
+              code: e['code'] as String? ?? '',
+              dialCode: e['dial_code'] as String? ?? '',
+              label: e['label'] as String? ?? '',
+              popular: e['popular'] as bool? ?? false,
+            ),
+          )
+          .where((c) => c.code.isNotEmpty)
+          .toList();
+      configureDynamicCountries(list, defaultCode: cachedDefault);
+    } catch (_) {
+      // Ignore malformed cache; static fallback remains active
+    }
+  }
+
+  static Future<void> persistToCache(
+    String langCode,
+    List<CountryPhoneInfo> countries,
+    String defaultCode,
+  ) async {
+    configureDynamicCountries(countries, defaultCode: defaultCode);
+    if (countries.isEmpty) return;
+    final encoded = jsonEncode(
+      countries
+          .map(
+            (c) => {
+              'code': c.code,
+              'dial_code': c.dialCode,
+              'label': c.displayLabel(langCode),
+              'popular': c.isPopular,
+            },
+          )
+          .toList(),
+    );
+    await SharedPrefsHelper.setCountryCodesJson(langCode, encoded);
+    if (defaultCode.isNotEmpty) {
+      await SharedPrefsHelper.setDefaultCountryCode(defaultCode.toUpperCase());
+    }
+  }
+
+  static CountryPhoneInfo get defaultCountry {
+    final list = activeCountries;
+    return list.firstWhere(
+      (c) => c.code.toUpperCase() == _defaultCountryCode.toUpperCase(),
+      orElse: () => list.first,
+    );
+  }
 
   static CountryPhoneInfo findByCode(String code) {
-    return supportedCountries.firstWhere(
+    final list = activeCountries;
+    return list.firstWhere(
       (c) => c.code.toUpperCase() == code.toUpperCase(),
       orElse: () => defaultCountry,
     );

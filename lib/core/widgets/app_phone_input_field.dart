@@ -7,6 +7,7 @@ import 'package:hekayat_3al_raf/core/theming/font_manager.dart';
 import 'package:hekayat_3al_raf/core/helpers/arabic_to_english_digits_formatter.dart';
 import 'package:hekayat_3al_raf/core/models/country_phone_info.dart';
 import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
+import 'package:hekayat_3al_raf/core/widgets/country_code_dropdown.dart';
 
 /// Reusable and strictly validated phone input component with an integrated
 /// country selector featuring high-fidelity flags, country names, dial codes,
@@ -29,14 +30,6 @@ class AppPhoneInputField extends StatelessWidget {
     this.enabled = true,
   });
 
-  void _showCountryPicker(BuildContext context) {
-    showCountryPickerSheet(
-      context: context,
-      selectedCountry: selectedCountry,
-      onSelected: onCountryChanged,
-    );
-  }
-
   void _handleTextChange(String value) {
     // If user enters/pastes '+' or leading dial code (e.g., +966..., +20...)
     if (value.startsWith('+') || value.startsWith('00')) {
@@ -58,12 +51,20 @@ class AppPhoneInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lang = context.locale.languageCode;
     final hasError = errorMessage != null && errorMessage!.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // 1. Searchable Two-Section Country Code Dropdown
+        CountryCodeDropdown(
+          selectedCountry: selectedCountry,
+          onCountryChanged: onCountryChanged,
+          enabled: enabled,
+        ),
+        SizedBox(height: 8.h),
+
+        // 2. Phone Input Field with Dial Code Badge
         Container(
           decoration: BoxDecoration(
             color: ColorManager.primaryLight.withValues(alpha: 0.25),
@@ -77,82 +78,23 @@ class AppPhoneInputField extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // 1. Interactive Country Flag + Name + DialCode Picker
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: enabled ? () => _showCountryPicker(context) : null,
-                  borderRadius: BorderRadius.horizontal(
-                    right: lang == 'ar' ? Radius.circular(12.r) : Radius.zero,
-                    left: lang != 'ar' ? Radius.circular(12.r) : Radius.zero,
-                  ),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 13.h,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        left: lang == 'ar'
-                            ? BorderSide(
-                                color:
-                                    ColorManager.gold.withValues(alpha: 0.15),
-                                width: 1,
-                              )
-                            : BorderSide.none,
-                        right: lang != 'ar'
-                            ? BorderSide(
-                                color:
-                                    ColorManager.gold.withValues(alpha: 0.15),
-                                width: 1,
-                              )
-                            : BorderSide.none,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          selectedCountry.flag,
-                          style: TextStyle(fontSize: 18.sp),
-                        ),
-                        SizedBox(width: 6.w),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 86.w),
-                          child: Text(
-                            selectedCountry.localizedName(lang),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppFonts.ibmPlexSansArabic(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              color: ColorManager.paper100,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          '(${selectedCountry.dialCode})',
-                          textDirection: TextDirection.ltr,
-                          style: AppFonts.ibmPlexSansArabic(
-                            fontSize: 11.sp,
-                            color: ColorManager.gold,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        SizedBox(width: 4.w),
-                        Icon(
-                          CupertinoIcons.chevron_down,
-                          size: 12.sp,
-                          color: ColorManager.paper400.withValues(alpha: 0.7),
-                        ),
-                      ],
-                    ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                child: Text(
+                  selectedCountry.dialCode,
+                  textDirection: TextDirection.ltr,
+                  style: AppFonts.ibmPlexSansArabic(
+                    fontSize: 13.sp,
+                    color: ColorManager.gold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-
-              // 2. Phone Input Field
+              Container(
+                width: 1,
+                height: 22.h,
+                color: ColorManager.gold.withValues(alpha: 0.15),
+              ),
               Expanded(
                 child: TextFormField(
                   controller: controller,
@@ -250,7 +192,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
-    _filteredCountries = List.from(CountryPhoneInfo.supportedCountries);
+    _filteredCountries = List.from(CountryPhoneInfo.activeCountries);
   }
 
   @override
@@ -261,13 +203,15 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
 
   void _onSearch(String query) {
     final clean = query.trim().toLowerCase();
+    final source = CountryPhoneInfo.activeCountries;
     setState(() {
       if (clean.isEmpty) {
-        _filteredCountries = List.from(CountryPhoneInfo.supportedCountries);
+        _filteredCountries = List.from(source);
       } else {
-        _filteredCountries = CountryPhoneInfo.supportedCountries.where((c) {
+        _filteredCountries = source.where((c) {
           return c.nameAr.toLowerCase().contains(clean) ||
               c.nameEn.toLowerCase().contains(clean) ||
+              (c.apiLabel?.toLowerCase().contains(clean) ?? false) ||
               c.dialCode.contains(clean) ||
               c.code.toLowerCase().contains(clean);
         }).toList();
@@ -385,77 +329,128 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
               ),
             ),
 
-            // Countries List
+            // Countries List (2 sections when not searching)
             Expanded(
-              child: ListView.separated(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-                itemCount: _filteredCountries.length,
-                separatorBuilder: (context, index) => Divider(
-                  height: 1,
-                  color: ColorManager.paper400.withValues(alpha: 0.08),
-                ),
-                itemBuilder: (context, index) {
-                  final country = _filteredCountries[index];
-                  final isSelected = country.code == widget.selectedCountry.code;
+              child: Builder(
+                builder: (context) {
+                  final isSearching = _searchController.text.trim().isNotEmpty;
+                  final entries = <Object>[];
+                  if (isSearching) {
+                    entries.addAll(_filteredCountries);
+                  } else {
+                    final popular = _filteredCountries
+                        .where((c) => c.isPopularEffective)
+                        .toList();
+                    final others = _filteredCountries
+                        .where((c) => !c.isPopularEffective)
+                        .toList();
+                    if (popular.isNotEmpty) {
+                      entries.add('countries.popular'.tr());
+                      entries.addAll(popular);
+                    }
+                    if (others.isNotEmpty) {
+                      entries.add('countries.all'.tr());
+                      entries.addAll(others);
+                    }
+                  }
 
-                  return InkWell(
-                    onTap: () => widget.onSelected(country),
-                    borderRadius: BorderRadius.circular(8.r),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 12.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? ColorManager.gold.withValues(alpha: 0.12)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            country.flag,
-                            style: TextStyle(fontSize: 22.sp),
+                  return ListView.separated(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 6.h,
+                    ),
+                    itemCount: entries.length,
+                    separatorBuilder: (context, index) => Divider(
+                      height: 1,
+                      color: ColorManager.paper400.withValues(alpha: 0.08),
+                    ),
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      if (entry is String) {
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            top: 10.h,
+                            bottom: 6.h,
+                            left: 8.w,
+                            right: 8.w,
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Text(
-                              country.localizedName(lang),
-                              style: AppFonts.ibmPlexSansArabic(
-                                fontSize: 13.5.sp,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? ColorManager.gold
-                                    : ColorManager.paper100,
+                          child: Text(
+                            entry,
+                            style: AppFonts.ibmPlexSansArabic(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ColorManager.paper400.withValues(
+                                alpha: 0.85,
                               ),
                             ),
                           ),
-                          Text(
-                            '(${country.dialCode})',
-                            textDirection: TextDirection.ltr,
-                            style: AppFonts.ibmPlexSansArabic(
-                              fontSize: 12.5.sp,
-                              color: isSelected
-                                  ? ColorManager.gold
-                                  : ColorManager.paper400,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        );
+                      }
+
+                      final country = entry as CountryPhoneInfo;
+                      final isSelected =
+                          country.code == widget.selectedCountry.code;
+
+                      return InkWell(
+                        onTap: () => widget.onSelected(country),
+                        borderRadius: BorderRadius.circular(8.r),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 12.h,
                           ),
-                          if (isSelected) ...[
-                            SizedBox(width: 10.w),
-                            Icon(
-                              CupertinoIcons.checkmark_alt,
-                              color: ColorManager.gold,
-                              size: 18.sp,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? ColorManager.gold.withValues(alpha: 0.12)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                country.flag,
+                                style: TextStyle(fontSize: 22.sp),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Text(
+                                  country.localizedName(lang),
+                                  style: AppFonts.ibmPlexSansArabic(
+                                    fontSize: 13.5.sp,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? ColorManager.gold
+                                        : ColorManager.paper100,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '(${country.dialCode})',
+                                textDirection: TextDirection.ltr,
+                                style: AppFonts.ibmPlexSansArabic(
+                                  fontSize: 12.5.sp,
+                                  color: isSelected
+                                      ? ColorManager.gold
+                                      : ColorManager.paper400,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              if (isSelected) ...[
+                                SizedBox(width: 10.w),
+                                Icon(
+                                  CupertinoIcons.checkmark_alt,
+                                  color: ColorManager.gold,
+                                  size: 18.sp,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

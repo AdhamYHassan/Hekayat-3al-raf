@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:hekayat_3al_raf/core/di/dependency_injection.dart';
 import 'package:hekayat_3al_raf/core/helpers/shared_prefs_helper.dart';
+import 'package:hekayat_3al_raf/core/models/country_phone_info.dart';
 import 'package:hekayat_3al_raf/core/routing/app_router.dart';
 // import 'package:firebase_core/firebase_core.dart';
 // import 'firebase_options.dart'; // Uncomment when Firebase is configured
@@ -28,6 +29,7 @@ void main() async {
 
   // 4. Determine initial locale (Defaults to 'ar' for first install, or user's saved choice)
   final savedLocaleCode = SharedPrefsHelper.getLocaleCode();
+  CountryPhoneInfo.hydrateFromCache(savedLocaleCode);
 
   // 5. Force Global Portrait Orientation by default & White Status Bar icons
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

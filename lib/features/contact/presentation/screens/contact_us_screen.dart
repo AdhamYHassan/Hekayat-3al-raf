@@ -3,8 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hekayat_3al_raf/core/models/country_phone_info.dart';
 import 'package:hekayat_3al_raf/core/theming/font_manager.dart';
 import 'package:hekayat_3al_raf/core/widgets/app_back_button.dart';
+import 'package:hekayat_3al_raf/core/widgets/app_phone_input_field.dart';
 import 'package:hekayat_3al_raf/core/widgets/app_snack_bar.dart';
 import 'package:hekayat_3al_raf/core/di/dependency_injection.dart';
 import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
@@ -39,6 +41,8 @@ class _ContactUsViewState extends State<_ContactUsView> {
   final TextEditingController _messageController = TextEditingController();
 
   String _selectedSubject = '';
+  CountryPhoneInfo _selectedCountry = CountryPhoneInfo.defaultCountry;
+  String? _phoneError;
 
   final List<Map<String, String>> _subjects = const [
     {'value': 'general', 'labelKey': 'contact.subjects.inquiry'},
@@ -58,10 +62,34 @@ class _ContactUsViewState extends State<_ContactUsView> {
   }
 
   void _submit() {
+    final rawPhone = _phoneController.text.trim();
+    String formattedPhone = '';
+
+    if (rawPhone.isNotEmpty) {
+      if (!_selectedCountry.isValid(rawPhone)) {
+        final lang = context.locale.languageCode;
+        setState(() {
+          _phoneError = 'auth.invalid_phone_for_country'.tr(
+            args: [
+              _selectedCountry.localizedName(lang),
+              _selectedCountry.exampleNumber,
+            ],
+          );
+        });
+        return;
+      }
+      formattedPhone =
+          '${_selectedCountry.dialCode}${_selectedCountry.normalizeNumber(rawPhone)}';
+    }
+
+    if (_phoneError != null) {
+      setState(() => _phoneError = null);
+    }
+
     context.read<ContactUsCubit>().submitMessage(
           name: _nameController.text,
           email: _emailController.text,
-          phone: _phoneController.text,
+          phone: formattedPhone,
           subject: _selectedSubject,
           message: _messageController.text,
         );
@@ -197,11 +225,21 @@ class _ContactUsViewState extends State<_ContactUsView> {
 
                 // Phone
                 _buildFieldLabel('contact.phone'.tr()),
-                _buildTextField(
+                AppPhoneInputField(
                   controller: _phoneController,
-                  hintText: '+20...',
-                  keyboardType: TextInputType.phone,
-                  textDirection: TextDirection.ltr,
+                  selectedCountry: _selectedCountry,
+                  errorMessage: _phoneError,
+                  onCountryChanged: (country) {
+                    setState(() {
+                      _selectedCountry = country;
+                      _phoneError = null;
+                    });
+                  },
+                  onChanged: (_) {
+                    if (_phoneError != null) {
+                      setState(() => _phoneError = null);
+                    }
+                  },
                 ),
                 SizedBox(height: 14.h),
 

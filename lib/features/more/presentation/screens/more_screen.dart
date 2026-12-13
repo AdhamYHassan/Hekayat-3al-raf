@@ -7,6 +7,8 @@ import 'package:hekayat_3al_raf/core/theming/font_manager.dart';
 import 'package:hekayat_3al_raf/core/di/dependency_injection.dart';
 import 'package:hekayat_3al_raf/core/helpers/secure_storage_helper.dart';
 import 'package:hekayat_3al_raf/core/helpers/shared_prefs_helper.dart';
+import 'package:hekayat_3al_raf/core/models/country_phone_info.dart';
+import 'package:hekayat_3al_raf/features/splash/domain/usecases/get_app_config_usecase.dart';
 import 'package:hekayat_3al_raf/core/network/network_result.dart';
 import 'package:hekayat_3al_raf/core/routing/routes.dart';
 import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
@@ -221,6 +223,8 @@ class MoreScreen extends StatelessWidget {
                 currentLocale: locale,
                 onLocaleChanged: (newLang) async {
                   await SharedPrefsHelper.setLocaleCode(newLang);
+                  CountryPhoneInfo.hydrateFromCache(newLang);
+                  getIt<GetAppConfigUseCase>()();
                   if (context.mounted) {
                     await context.setLocale(Locale(newLang));
                     // Force refresh Home feed with the new language headers

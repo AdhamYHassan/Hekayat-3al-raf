@@ -132,10 +132,7 @@ class _ProfileContent extends StatelessWidget {
               context.go(Routes.home);
               return true;
             case ApiFailure(:final failure):
-              AppSnackBar.showError(
-                context,
-                message: failure.message,
-              );
+              AppSnackBar.showError(context, message: failure.message);
               return false;
           }
         },
@@ -511,18 +508,18 @@ class _ProfileContent extends StatelessWidget {
                   onTap: () => _deleteAccount(context),
                 ),
                 SizedBox(height: 8.h),
-                _buildMenuItemCard(
-                  icon: CupertinoIcons.waveform_path_ecg,
-                  title: 'سجلات التشغيل (Debug Logs)',
-                  subtitle: 'تشخيص أداء الفيديو والنظام',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const SystemLogsScreen(),
-                      ),
-                    );
-                  },
-                ),
+                // _buildMenuItemCard(
+                //   icon: CupertinoIcons.waveform_path_ecg,
+                //   title: 'سجلات التشغيل (Debug Logs)',
+                //   subtitle: 'تشخيص أداء الفيديو والنظام',
+                //   onTap: () {
+                //     Navigator.of(context).push(
+                //       MaterialPageRoute(
+                //         builder: (_) => const SystemLogsScreen(),
+                //       ),
+                //     );
+                //   },
+                // ),
                 SizedBox(height: 24.h),
 
                 // Logout Button
@@ -719,4 +716,3 @@ class _ProfileContent extends StatelessWidget {
     );
   }
 }
-

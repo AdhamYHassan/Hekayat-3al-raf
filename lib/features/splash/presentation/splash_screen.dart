@@ -63,22 +63,20 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _initAppAndNavigate() async {
     final startTime = DateTime.now();
 
-    // Fetch start-up config to check for force update (iOS only, Android uses in_app_update)
+    // Fetch start-up config on both platforms (populates country codes & checks iOS forced update)
     bool isUpdateRequired = false;
     String? updateUrl;
 
-    if (Platform.isIOS) {
-      try {
-        final configResult = await getIt<GetAppConfigUseCase>()();
-        if (configResult case ApiSuccess(:final data)) {
-          if (data.updateRequired) {
-            isUpdateRequired = true;
-            updateUrl = data.iosUrl;
-          }
+    try {
+      final configResult = await getIt<GetAppConfigUseCase>()();
+      if (configResult case ApiSuccess(:final data)) {
+        if (Platform.isIOS && data.updateRequired) {
+          isUpdateRequired = true;
+          updateUrl = data.iosUrl;
         }
-      } catch (_) {
-        // Fallback: continue normally if network fails on config
       }
+    } catch (_) {
+      // Fallback: continue normally if network fails on config (cached countries remain active)
     }
 
     if (!mounted) return;

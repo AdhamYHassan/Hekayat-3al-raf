@@ -483,5 +483,11 @@
       "technical": "Technical Issue",
       "other": "Other"
     }
+  },
+  "countries": {
+    "popular": "Most Popular",
+    "all": "All Countries",
+    "search_hint": "Search country or dial code...",
+    "no_results": "No matching countries found"
   }
 }
