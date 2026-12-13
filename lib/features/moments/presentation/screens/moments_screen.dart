@@ -15,19 +15,25 @@ import 'package:hekayat_3al_raf/features/moments/presentation/bloc/moments_list_
 import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_detail_header.dart';
 
 class MomentsScreen extends StatelessWidget {
-  const MomentsScreen({super.key});
+  final bool isTheater;
+
+  const MomentsScreen({super.key, this.isTheater = false});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<MomentsListCubit>(
-      create: (context) => getIt<MomentsListCubit>()..loadMoments(),
-      child: const _MomentsView(),
+      create: (context) =>
+          getIt<MomentsListCubit>(instanceName: isTheater ? 'theater' : null)
+            ..loadMoments(),
+      child: _MomentsView(isTheater: isTheater),
     );
   }
 }
 
 class _MomentsView extends StatelessWidget {
-  const _MomentsView();
+  final bool isTheater;
+
+  const _MomentsView({required this.isTheater});
 
   bool _onScrollNotification(
     ScrollNotification notification,
@@ -144,7 +150,9 @@ class _MomentsView extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               context.push(
-                                Routes.momentDetails,
+                                isTheater
+                                    ? Routes.theaterDetails
+                                    : Routes.momentDetails,
                                 extra: {'id': moment.id},
                               );
                             },

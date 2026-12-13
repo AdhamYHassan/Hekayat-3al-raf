@@ -136,6 +136,26 @@ class HomeFeedScreen extends StatelessWidget {
                     },
                   ),
                 ],
+                if (homeData.theater.isNotEmpty) ...[
+                  SizedBox(height: 32.h),
+                  HomeSectionHeader(
+                    kicker: 'home.theater_kicker'.tr(),
+                    title: 'home.theater_title'.tr(),
+                    actionLabel: 'home.all'.tr(),
+                    onActionTap: () => context.push(Routes.theater),
+                  ),
+                  SizedBox(height: 14.h),
+                  HomeMomentsList(
+                    moments: homeData.theater,
+                    onMomentTap: (index) {
+                      final item = homeData.theater[index];
+                      context.push(
+                        Routes.theaterDetails,
+                        extra: {'id': item.id},
+                      );
+                    },
+                  ),
+                ],
                 // TODO(Regions): Implement regions section when backend is ready.
                 // SizedBox(height: 32.h),
                 // HomeSectionHeader(

@@ -206,7 +206,7 @@ class StoryCardItem extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 8.w),
-                          Icon(CupertinoIcons.star_fill, size: 12.sp, color: ColorManager.gold),
+                          Icon(CupertinoIcons.heart_fill, size: 12.sp, color: ColorManager.gold),
                           SizedBox(width: 2.w),
                           Text(
                             ratingFormatted,

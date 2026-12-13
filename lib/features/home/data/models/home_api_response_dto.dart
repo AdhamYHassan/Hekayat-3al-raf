@@ -34,6 +34,7 @@ class HomeDataDto {
   final List<AmbassadorDto> ambassadors;
   final List<PodcastDto> podcast;
   final List<MomentDto> moments;
+  final List<MomentDto> theater;
 
   const HomeDataDto({
     required this.slides,
@@ -44,6 +45,7 @@ class HomeDataDto {
     required this.ambassadors,
     required this.podcast,
     required this.moments,
+    required this.theater,
   });
 
   factory HomeDataDto.fromJson(Map<String, dynamic> json) {
@@ -77,6 +79,10 @@ class HomeDataDto {
               .toList() ??
           [],
       moments: (json['moments'] as List<dynamic>?)
+              ?.map((e) => MomentDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      theater: (json['theater'] as List<dynamic>?)
               ?.map((e) => MomentDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],

@@ -135,7 +135,8 @@
     "feedback_subtitle": "Your voice helps it reach more people.",
     "like": "Like",
     "dislike": "Dislike",
-    "voting_closed": "Voting is closed for this story"
+    "voting_closed": "Voting is closed for this story",
+    "share_message": "Read \"{title}\" on Hekayat 3al Raf:\n{url}"
   },
   "home": {
     "title": "Home",
@@ -152,6 +153,8 @@
     "regions_title": "Stories by Region",
     "moments_kicker": "Moments",
     "moments_title": "Platform Moments",
+    "theater_kicker": "Theater",
+    "theater_title": "Theater",
     "podcast_episodes_kicker": "Listen & Watch",
     "podcast_episodes_title": "Hekayat Podcast",
     "podcast_tag": "Podcast",
@@ -179,6 +182,9 @@
     "kind_video": "Video",
     "tap_to_view_fullscreen": "Tap to view fullscreen",
     "more_moments": "More Moments"
+  },
+  "theater": {
+    "more_items": "More from Theater"
   },
   "settings": {
     "title": "Settings",

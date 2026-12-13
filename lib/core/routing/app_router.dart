@@ -55,11 +55,36 @@ class AppRouter {
     );
   }
 
+  static Page<dynamic> _buildStoryDetailsPage({
+    required BuildContext context,
+    required GoRouterState state,
+    required String storyId,
+  }) {
+    return _buildPageWithTransition(
+      context: context,
+      state: state,
+      // Using BlocProvider.value prevents the Global AudioPlayerCubit from
+      // being disposed when the user navigates back to feed screens.
+      child: BlocProvider<AudioPlayerCubit>.value(
+        value: getIt<AudioPlayerCubit>(),
+        child: StoryDetailsScreen(storyId: storyId),
+      ),
+    );
+  }
+
   static const String initialRoute = Routes.splash;
 
   static final GoRouter router = GoRouter(
     initialLocation: initialRoute,
     observers: [routeObserver],
+    errorPageBuilder: (context, state) => _buildPageWithTransition(
+      context: context,
+      state: state,
+      child: BlocProvider<HomeCubit>.value(
+        value: getIt<HomeCubit>(),
+        child: const MainScreen(),
+      ),
+    ),
     routes: [
       GoRoute(
         path: Routes.splash,
@@ -86,15 +111,31 @@ class AppRouter {
           final extra = state.extra as Map<String, dynamic>?;
           final storyId =
               extra?['id'] as String? ?? 'c77848a2-d890-4e60-b654-d603dcae67f6';
-          return _buildPageWithTransition(
+          return _buildStoryDetailsPage(
             context: context,
             state: state,
-            // Using BlocProvider.value prevents the Global AudioPlayerCubit from
-            // being disposed when the user navigates back to feed screens.
-            child: BlocProvider<AudioPlayerCubit>.value(
-              value: getIt<AudioPlayerCubit>(),
-              child: StoryDetailsScreen(storyId: storyId),
-            ),
+            storyId: storyId,
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.storyDeepLink,
+        pageBuilder: (context, state) {
+          final storyId = state.pathParameters['id'] ?? '';
+          if (storyId.isEmpty) {
+            return _buildPageWithTransition(
+              context: context,
+              state: state,
+              child: BlocProvider<HomeCubit>.value(
+                value: getIt<HomeCubit>(),
+                child: const MainScreen(),
+              ),
+            );
+          }
+          return _buildStoryDetailsPage(
+            context: context,
+            state: state,
+            storyId: storyId,
           );
         },
       ),
@@ -159,7 +200,8 @@ class AppRouter {
         path: Routes.momentViewer,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
-          final moments = extra?['moments'] as List<MomentFeedItemEntity>? ?? [];
+          final moments =
+              extra?['moments'] as List<MomentFeedItemEntity>? ?? [];
           final initialIndex = extra?['initialIndex'] as int? ?? 0;
           return _buildPageWithTransition(
             context: context,
@@ -189,6 +231,29 @@ class AppRouter {
           context: context,
           state: state,
           child: const MomentsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.theaterDetails,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final theaterId = extra?['id'] as int? ?? 0;
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: MomentDetailsScreen(
+              momentId: theaterId,
+              isTheater: true,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.theater,
+        pageBuilder: (context, state) => _buildPageWithTransition(
+          context: context,
+          state: state,
+          child: const MomentsScreen(isTheater: true),
         ),
       ),
       GoRoute(

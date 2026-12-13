@@ -85,5 +85,7 @@
 	<string>نحتاج للوصول إلى معرض الصور لاختيار صورة الغلاف أو مقطع الفيديو للحكاية.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>نحتاج للوصول إلى الكاميرا لالتقاط صورة الغلاف للحكاية.</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
 </dict>
 </plist>

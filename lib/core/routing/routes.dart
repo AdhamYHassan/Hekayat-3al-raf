@@ -15,7 +15,12 @@ class Routes {
   static const String momentViewer = '/moment-viewer';
   static const String momentDetails = '/moment-details';
   static const String moments = '/moments';
+  static const String theaterDetails = '/theater-details';
+  static const String theater = '/theater';
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
+
+  // Deep link routes
+  static const String storyDeepLink = '/:lang/stories/:id';
 }

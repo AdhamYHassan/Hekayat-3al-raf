@@ -17,21 +17,29 @@ import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_deta
 
 class MomentDetailsScreen extends StatelessWidget {
   final int momentId;
+  final bool isTheater;
 
-  const MomentDetailsScreen({super.key, required this.momentId});
+  const MomentDetailsScreen({
+    super.key,
+    required this.momentId,
+    this.isTheater = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<MomentDetailsCubit>(
       create: (context) =>
-          getIt<MomentDetailsCubit>()..loadMomentDetails(momentId),
-      child: const _MomentDetailsView(),
+          getIt<MomentDetailsCubit>(instanceName: isTheater ? 'theater' : null)
+            ..loadMomentDetails(momentId),
+      child: _MomentDetailsView(isTheater: isTheater),
     );
   }
 }
 
 class _MomentDetailsView extends StatelessWidget {
-  const _MomentDetailsView();
+  final bool isTheater;
+
+  const _MomentDetailsView({required this.isTheater});
 
   @override
   Widget build(BuildContext context) {
@@ -303,11 +311,13 @@ class _MomentDetailsView extends StatelessWidget {
                           ),
                         ],
 
-                        // 5. More Moments (if present in API response)
+                        // 5. More Moments / Theater items (if present in API response)
                         if (moment.moreMoments.isNotEmpty) ...[
                           SizedBox(height: 24.h),
                           Text(
-                            'moments.more_moments'.tr(),
+                            isTheater
+                                ? 'theater.more_items'.tr()
+                                : 'moments.more_moments'.tr(),
                             style: AppFonts.alexandria(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w700,
@@ -327,7 +337,9 @@ class _MomentDetailsView extends StatelessWidget {
                                 moment: item,
                                 onTap: () {
                                   context.push(
-                                    Routes.momentDetails,
+                                    isTheater
+                                        ? Routes.theaterDetails
+                                        : Routes.momentDetails,
                                     extra: {'id': item.id},
                                   );
                                 },
@@ -354,10 +366,7 @@ class _MoreMomentCard extends StatelessWidget {
   final MomentFeedItemEntity moment;
   final VoidCallback onTap;
 
-  const _MoreMomentCard({
-    required this.moment,
-    required this.onTap,
-  });
+  const _MoreMomentCard({required this.moment, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -400,7 +409,9 @@ class _MoreMomentCard extends StatelessWidget {
                                 ? CupertinoIcons.videocam_fill
                                 : CupertinoIcons.photo_fill,
                             size: 20.sp,
-                            color: ColorManager.goldLight.withValues(alpha: 0.7),
+                            color: ColorManager.goldLight.withValues(
+                              alpha: 0.7,
+                            ),
                           ),
                         ),
                       ),
@@ -433,8 +444,8 @@ class _MoreMomentCard extends StatelessWidget {
                     moment.title.isNotEmpty
                         ? moment.title
                         : (moment.kind == MomentKind.video
-                            ? 'moments.kind_video'.tr()
-                            : 'moments.kind_photo'.tr()),
+                              ? 'moments.kind_video'.tr()
+                              : 'moments.kind_photo'.tr()),
                     style: AppFonts.alexandria(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,

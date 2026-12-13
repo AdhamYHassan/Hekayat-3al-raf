@@ -5,12 +5,16 @@ import 'package:hekayat_3al_raf/features/moments/data/models/paginated_moments_d
 
 class MomentsRemoteDataSource implements IMomentsRemoteDataSource {
   final InetworkHelper _networkHelper;
+  final String endpoint;
 
-  const MomentsRemoteDataSource(this._networkHelper);
+  const MomentsRemoteDataSource(
+    this._networkHelper, {
+    this.endpoint = 'moments',
+  });
 
   @override
   Future<MomentDetailsResponseDto> getMomentDetails(int id) async {
-    final response = await _networkHelper.get('moments/$id/');
+    final response = await _networkHelper.get('$endpoint/$id/');
     return MomentDetailsResponseDto.fromJson(
       response.data as Map<String, dynamic>,
     );
@@ -22,7 +26,7 @@ class MomentsRemoteDataSource implements IMomentsRemoteDataSource {
     int offset = 0,
   }) async {
     final response = await _networkHelper.get(
-      'moments/',
+      '$endpoint/',
       queryParameters: {
         'limit': limit,
         'offset': offset,

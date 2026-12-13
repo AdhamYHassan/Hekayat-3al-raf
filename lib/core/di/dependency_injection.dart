@@ -434,4 +434,46 @@ void setupDependencyInjection() {
   getIt.registerFactory<MomentDetailsCubit>(
     () => MomentDetailsCubit(getIt<GetMomentDetailsUseCase>()),
   );
+
+  // ---------------------------------------------------------------------------
+  // Theater Feature DI Setup (Reuses Moments pipeline via 'theater' endpoint)
+  // ---------------------------------------------------------------------------
+  const theaterInstance = 'theater';
+  getIt.registerLazySingleton<IMomentsRemoteDataSource>(
+    () => MomentsRemoteDataSource(
+      getIt<InetworkHelper>(),
+      endpoint: 'theater',
+    ),
+    instanceName: theaterInstance,
+  );
+  getIt.registerLazySingleton<IMomentsRepository>(
+    () => MomentsRepositoryImpl(
+      getIt<IMomentsRemoteDataSource>(instanceName: theaterInstance),
+    ),
+    instanceName: theaterInstance,
+  );
+  getIt.registerLazySingleton<GetMomentsListUseCase>(
+    () => GetMomentsListUseCase(
+      getIt<IMomentsRepository>(instanceName: theaterInstance),
+    ),
+    instanceName: theaterInstance,
+  );
+  getIt.registerLazySingleton<GetMomentDetailsUseCase>(
+    () => GetMomentDetailsUseCase(
+      getIt<IMomentsRepository>(instanceName: theaterInstance),
+    ),
+    instanceName: theaterInstance,
+  );
+  getIt.registerFactory<MomentsListCubit>(
+    () => MomentsListCubit(
+      getIt<GetMomentsListUseCase>(instanceName: theaterInstance),
+    ),
+    instanceName: theaterInstance,
+  );
+  getIt.registerFactory<MomentDetailsCubit>(
+    () => MomentDetailsCubit(
+      getIt<GetMomentDetailsUseCase>(instanceName: theaterInstance),
+    ),
+    instanceName: theaterInstance,
+  );
 }

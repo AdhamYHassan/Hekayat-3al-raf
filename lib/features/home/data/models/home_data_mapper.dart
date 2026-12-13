@@ -91,22 +91,30 @@ extension HomeDataDtoMapper on HomeDataDto {
       );
     }).toList();
 
-    // 7. Map Moments
-    final domainMoments = moments.map((m) {
+    // 7. Map Moments & Theater (shared MomentDto schema)
+    MomentFeedItemEntity mapMomentItem(MomentDto m) {
       final kind = m.kind.toLowerCase() == 'video'
           ? MomentKind.video
           : MomentKind.photo;
+      final effectiveVideo = (m.video != null && m.video!.isNotEmpty)
+          ? m.video
+          : m.videoUrl;
       return MomentFeedItemEntity(
         id: m.id,
         kind: kind,
         title: m.title,
         description: m.description,
         imageUrl: m.image,
-        videoUrl: m.video,
+        videoUrl: effectiveVideo,
+        embedSrc: m.embedSrc,
+        isPortrait: m.isPortrait,
         webUrl: m.url,
         created: m.created,
       );
-    }).toList();
+    }
+
+    final domainMoments = moments.map(mapMomentItem).toList();
+    final domainTheater = theater.map(mapMomentItem).toList();
 
     return HomeDataEntity(
       heroSlides: domainSlides,
@@ -116,6 +124,7 @@ extension HomeDataDtoMapper on HomeDataDto {
       regions: domainRegions,
       podcastEpisodes: domainPodcast,
       moments: domainMoments,
+      theater: domainTheater,
     );
   }
 }

@@ -135,7 +135,8 @@
     "feedback_subtitle": "صوتك بيخليها توصل لناس أكثر.",
     "like": "أعجبني",
     "dislike": "لم يعجبني",
-    "voting_closed": "التصويت مغلق لهذه الحكاية"
+    "voting_closed": "التصويت مغلق لهذه الحكاية",
+    "share_message": "اقرأ حكاية \"{title}\" على حكايات على الرف:\n{url}"
   },
   "home": {
     "title": "الرئيسية",
@@ -152,6 +153,8 @@
     "regions_title": "حكايات حسب المنطقة",
     "moments_kicker": "لحظات",
     "moments_title": "أرشيف اللحظات",
+    "theater_kicker": "المسرح",
+    "theater_title": "المسرح",
     "podcast_episodes_kicker": "استمع وشاهد",
     "podcast_episodes_title": "بودكاست حكايات",
     "podcast_tag": "بودكاست",
@@ -182,6 +185,9 @@
     "kind_video": "فيديو",
     "tap_to_view_fullscreen": "اضغط للعرض بالشاشة الكاملة",
     "more_moments": "لحظات أخرى"
+  },
+  "theater": {
+    "more_items": "عروض أخرى من المسرح"
   },
   "settings": {
     "title": "الإعدادات",
