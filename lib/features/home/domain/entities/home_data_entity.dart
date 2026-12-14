@@ -14,6 +14,7 @@ class HomeDataEntity extends Equatable {
   final List<PodcastEpisodeEntity> podcastEpisodes;
   final List<MomentFeedItemEntity> moments;
   final List<MomentFeedItemEntity> theater;
+  final List<NewsFeedItemEntity> news;
 
   const HomeDataEntity({
     required this.heroSlides,
@@ -24,6 +25,7 @@ class HomeDataEntity extends Equatable {
     this.podcastEpisodes = const [],
     this.moments = const [],
     this.theater = const [],
+    this.news = const [],
   });
 
   @override
@@ -36,6 +38,7 @@ class HomeDataEntity extends Equatable {
         podcastEpisodes,
         moments,
         theater,
+        news,
       ];
 }
 

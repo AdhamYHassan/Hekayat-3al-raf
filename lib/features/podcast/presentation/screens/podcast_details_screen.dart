@@ -5,10 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hekayat_3al_raf/core/di/dependency_injection.dart';
+import 'package:hekayat_3al_raf/core/helpers/app_share_helper.dart';
 import 'package:hekayat_3al_raf/core/routing/routes.dart';
 import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
 import 'package:hekayat_3al_raf/core/theming/font_manager.dart';
 import 'package:hekayat_3al_raf/core/widgets/app_cached_network_image.dart';
+import 'package:hekayat_3al_raf/core/widgets/app_share_icon_button.dart';
 import 'package:hekayat_3al_raf/features/podcast/domain/entities/podcast_details_entity.dart';
 import 'package:hekayat_3al_raf/features/podcast/presentation/bloc/podcast_details_cubit.dart';
 import 'package:hekayat_3al_raf/features/podcast/presentation/bloc/podcast_details_state.dart';
@@ -16,7 +18,7 @@ import 'package:hekayat_3al_raf/features/podcast/presentation/widgets/podcast_sm
 import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_detail_header.dart';
 
 class PodcastDetailsScreen extends StatelessWidget {
-  final int podcastId;
+  final String podcastId;
 
   const PodcastDetailsScreen({
     super.key,
@@ -124,6 +126,11 @@ class _PodcastDetailsView extends StatelessWidget {
                                 ),
                               ),
                             ],
+                            const Spacer(),
+                            AppShareIconButton(
+                              onTap: (btnContext) =>
+                                  _sharePodcast(btnContext, podcast),
+                            ),
                           ],
                         ),
                         SizedBox(height: 12.h),
@@ -339,6 +346,25 @@ class _PodcastDetailsView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _sharePodcast(
+    BuildContext context,
+    PodcastDetailsEntity podcast,
+  ) async {
+    final lang = context.locale.languageCode;
+    final url = podcast.webUrl.isNotEmpty
+        ? podcast.webUrl
+        : 'https://hekayat3alraf.com/$lang/podcast/${podcast.id}/';
+    final title = podcast.title.trim().isNotEmpty
+        ? podcast.title.trim()
+        : 'podcast.tag'.tr();
+
+    await AppShareHelper.shareText(
+      context: context,
+      text: 'podcast.share_message'.tr(namedArgs: {'title': title, 'url': url}),
+      subject: title,
     );
   }
 }

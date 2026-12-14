@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +41,8 @@ class _PodcastSmartVideoPlayerCardState
   WebViewController? _webViewController;
   bool _isPlayingEmbed = false;
   bool _isLoadingEmbed = false;
+  bool _driveNativeFailed = false;
+  bool _directNativeFailed = false;
 
   @override
   void didUpdateWidget(covariant PodcastSmartVideoPlayerCard oldWidget) {
@@ -49,6 +52,8 @@ class _PodcastSmartVideoPlayerCardState
       _webViewController = null;
       _isPlayingEmbed = false;
       _isLoadingEmbed = false;
+      _driveNativeFailed = false;
+      _directNativeFailed = false;
     }
   }
 
@@ -83,7 +88,7 @@ class _PodcastSmartVideoPlayerCardState
   String? get _googleDriveStreamUrl {
     final fileId = _driveFileId;
     if (fileId != null && fileId.isNotEmpty) {
-      return 'https://drive.usercontent.google.com/download?id=$fileId&export=download';
+      return 'https://drive.usercontent.google.com/download?id=$fileId&export=download&confirm=t';
     }
     return null;
   }
@@ -138,23 +143,13 @@ class _PodcastSmartVideoPlayerCardState
         return 'https://www.youtube-nocookie.com/embed/$id';
       }
     }
+    if (_driveFileId != null) {
+      return 'https://drive.google.com/file/d/$_driveFileId/preview';
+    }
     return widget.videoUrl;
   }
 
-  void _startEmbedPlayback() {
-    setState(() {
-      _isPlayingEmbed = true;
-      _isLoadingEmbed = true;
-    });
-
-    final embedUrl = _effectiveEmbedUrl;
-    final sep = embedUrl.contains('?') ? '&' : '?';
-    final isYt = embedUrl.contains('youtube') || embedUrl.contains('youtu.be');
-    final iframeSrc = isYt
-        ? '$embedUrl${sep}autoplay=1&playsinline=1&enablejsapi=1&origin=https://hekayat3alraf.com'
-        : embedUrl;
-
-    final htmlContent = '''
+  static String buildEmbedHtml(String iframeSrc) => '''
 <!DOCTYPE html>
 <html>
 <head>
@@ -178,6 +173,47 @@ class _PodcastSmartVideoPlayerCardState
 </body>
 </html>
 ''';
+
+  static String _buildDirectVideoHtml(String videoUrl) {
+    final safeSrc = const HtmlEscape().convert(videoUrl);
+    return '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background-color: #000; overflow: hidden; }
+    video { width: 100%; height: 100%; object-fit: contain; background-color: #000; }
+  </style>
+</head>
+<body>
+  <video src="$safeSrc" controls playsinline autoplay></video>
+</body>
+</html>
+''';
+  }
+
+  void _startEmbedPlayback() {
+    final embedUrl = _effectiveEmbedUrl;
+    final sep = embedUrl.contains('?') ? '&' : '?';
+    final isYt = embedUrl.contains('youtube') || embedUrl.contains('youtu.be');
+    final iframeSrc = isYt
+        ? '$embedUrl${sep}autoplay=1&playsinline=1&enablejsapi=1&origin=https://hekayat3alraf.com'
+        : embedUrl;
+
+    _loadWebViewHtml(buildEmbedHtml(iframeSrc));
+  }
+
+  void _startDirectVideoWebFallback() {
+    _loadWebViewHtml(_buildDirectVideoHtml(widget.videoUrl));
+  }
+
+  void _loadWebViewHtml(String htmlContent) {
+    setState(() {
+      _isPlayingEmbed = true;
+      _isLoadingEmbed = true;
+    });
 
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -210,15 +246,19 @@ class _PodcastSmartVideoPlayerCardState
 
   @override
   Widget build(BuildContext context) {
-    // 1. Google Drive or Direct Video MP4: Use the high-performance native video player card!
+    // 1. Google Drive: Try native streaming first, auto-fallback to Drive WebView on unsupported formats/errors.
     final driveStreamUrl = _googleDriveStreamUrl;
-    if (driveStreamUrl != null) {
+    if (driveStreamUrl != null && !_driveNativeFailed) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StoryVideoPlayerCard(
             videoUrl: driveStreamUrl,
             title: widget.title,
+            onPlaybackError: () {
+              if (!mounted || _driveNativeFailed) return;
+              setState(() => _driveNativeFailed = true);
+            },
           ),
           SizedBox(height: 8.h),
           Align(
@@ -244,13 +284,21 @@ class _PodcastSmartVideoPlayerCardState
       );
     }
 
-    if (!_requiresWebEmbed && widget.videoUrl.isNotEmpty) {
+    if (driveStreamUrl == null &&
+        !_requiresWebEmbed &&
+        !_directNativeFailed &&
+        widget.videoUrl.isNotEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StoryVideoPlayerCard(
             videoUrl: widget.videoUrl,
             title: widget.title,
+            onPlaybackError: () {
+              if (!mounted || _directNativeFailed) return;
+              setState(() => _directNativeFailed = true);
+              _startDirectVideoWebFallback();
+            },
           ),
           SizedBox(height: 8.h),
           Align(
@@ -318,7 +366,9 @@ class _PodcastSmartVideoPlayerCardState
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: _startEmbedPlayback,
+                        onTap: _driveNativeFailed
+                            ? _openFullscreenEmbed
+                            : _startEmbedPlayback,
                         borderRadius: BorderRadius.circular(32.r),
                         child: Container(
                           padding: EdgeInsets.symmetric(
@@ -396,6 +446,104 @@ class _PodcastSmartVideoPlayerCardState
           ),
         ),
       ],
+    );
+  }
+
+  void _openFullscreenEmbed() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _FullscreenEmbedPlayerScreen(
+          embedUrl: _effectiveEmbedUrl,
+          title: widget.title,
+        ),
+      ),
+    );
+  }
+}
+
+class _FullscreenEmbedPlayerScreen extends StatefulWidget {
+  final String embedUrl;
+  final String title;
+
+  const _FullscreenEmbedPlayerScreen({
+    required this.embedUrl,
+    required this.title,
+  });
+
+  @override
+  State<_FullscreenEmbedPlayerScreen> createState() =>
+      _FullscreenEmbedPlayerScreenState();
+}
+
+class _FullscreenEmbedPlayerScreenState
+    extends State<_FullscreenEmbedPlayerScreen> {
+  late final WebViewController _controller;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final html = _PodcastSmartVideoPlayerCardState.buildEmbedHtml(
+      widget.embedUrl,
+    );
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.black)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (_) {
+            if (mounted) setState(() => _isLoading = false);
+          },
+          onWebResourceError: (_) {
+            if (mounted) setState(() => _isLoading = false);
+          },
+        ),
+      )
+      ..loadHtmlString(html, baseUrl: 'https://hekayat3alraf.com');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: ColorManager.primaryDark,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(
+            CupertinoIcons.xmark,
+            color: ColorManager.goldLight,
+          ),
+        ),
+        title: widget.title.isNotEmpty
+            ? Text(
+                widget.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.alexandria(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: ColorManager.paper100,
+                ),
+              )
+            : null,
+      ),
+      body: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            WebViewWidget(controller: _controller),
+            if (_isLoading)
+              const Center(
+                child: CircularProgressIndicator(
+                  color: ColorManager.gold,
+                  strokeWidth: 2,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

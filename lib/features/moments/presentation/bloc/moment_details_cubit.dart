@@ -9,7 +9,7 @@ class MomentDetailsCubit extends Cubit<MomentDetailsState> {
   MomentDetailsCubit(this._getMomentDetailsUseCase)
       : super(const MomentDetailsState());
 
-  Future<void> loadMomentDetails(int id) async {
+  Future<void> loadMomentDetails(String id) async {
     emit(state.copyWith(status: MomentDetailsStatus.loading));
 
     final result = await _getMomentDetailsUseCase(id);

@@ -115,6 +115,16 @@ extension HomeDataDtoMapper on HomeDataDto {
 
     final domainMoments = moments.map(mapMomentItem).toList();
     final domainTheater = theater.map(mapMomentItem).toList();
+    final domainNews = news.map((n) {
+      return NewsFeedItemEntity(
+        id: n.id,
+        title: n.title,
+        description: n.description,
+        imageUrl: n.image,
+        videoUrl: n.video,
+        created: n.created,
+      );
+    }).toList();
 
     return HomeDataEntity(
       heroSlides: domainSlides,
@@ -125,6 +135,7 @@ extension HomeDataDtoMapper on HomeDataDto {
       podcastEpisodes: domainPodcast,
       moments: domainMoments,
       theater: domainTheater,
+      news: domainNews,
     );
   }
 }

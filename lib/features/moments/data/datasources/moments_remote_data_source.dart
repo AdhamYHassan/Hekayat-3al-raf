@@ -13,7 +13,7 @@ class MomentsRemoteDataSource implements IMomentsRemoteDataSource {
   });
 
   @override
-  Future<MomentDetailsResponseDto> getMomentDetails(int id) async {
+  Future<MomentDetailsResponseDto> getMomentDetails(String id) async {
     final response = await _networkHelper.get('$endpoint/$id/');
     return MomentDetailsResponseDto.fromJson(
       response.data as Map<String, dynamic>,

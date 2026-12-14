@@ -6,6 +6,20 @@ import 'package:hekayat_3al_raf/features/moments/domain/usecases/get_moment_deta
 import 'package:hekayat_3al_raf/features/moments/domain/usecases/get_moments_list_usecase.dart';
 import 'package:hekayat_3al_raf/features/moments/presentation/bloc/moment_details_cubit.dart';
 import 'package:hekayat_3al_raf/features/moments/presentation/bloc/moments_list_cubit.dart';
+import 'package:hekayat_3al_raf/features/news/data/datasources/i_news_remote_data_source.dart';
+import 'package:hekayat_3al_raf/features/news/data/datasources/news_remote_data_source.dart';
+import 'package:hekayat_3al_raf/features/news/data/repositories/news_repository_impl.dart';
+import 'package:hekayat_3al_raf/features/news/domain/repositories/i_news_repository.dart';
+import 'package:hekayat_3al_raf/features/news/domain/usecases/get_news_details_usecase.dart';
+import 'package:hekayat_3al_raf/features/news/domain/usecases/get_news_list_usecase.dart';
+import 'package:hekayat_3al_raf/features/news/presentation/bloc/news_details_cubit.dart';
+import 'package:hekayat_3al_raf/features/news/presentation/bloc/news_list_cubit.dart';
+import 'package:hekayat_3al_raf/features/regions/data/datasources/i_regions_remote_data_source.dart';
+import 'package:hekayat_3al_raf/features/regions/data/datasources/regions_remote_data_source.dart';
+import 'package:hekayat_3al_raf/features/regions/data/repositories/regions_repository_impl.dart';
+import 'package:hekayat_3al_raf/features/regions/domain/repositories/i_regions_repository.dart';
+import 'package:hekayat_3al_raf/features/regions/domain/usecases/get_region_details_usecase.dart';
+import 'package:hekayat_3al_raf/features/regions/presentation/bloc/region_details_cubit.dart';
 import 'package:hekayat_3al_raf/features/podcast/data/datasources/i_podcast_remote_data_source.dart';
 import 'package:hekayat_3al_raf/features/podcast/data/datasources/podcast_remote_data_source.dart';
 import 'package:hekayat_3al_raf/features/podcast/data/repositories/podcast_repository_impl.dart';
@@ -475,5 +489,43 @@ void setupDependencyInjection() {
       getIt<GetMomentDetailsUseCase>(instanceName: theaterInstance),
     ),
     instanceName: theaterInstance,
+  );
+
+  // ---------------------------------------------------------------------------
+  // News Feature DI Setup
+  // ---------------------------------------------------------------------------
+  getIt.registerLazySingleton<INewsRemoteDataSource>(
+    () => NewsRemoteDataSource(getIt<InetworkHelper>()),
+  );
+  getIt.registerLazySingleton<INewsRepository>(
+    () => NewsRepositoryImpl(getIt<INewsRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GetNewsListUseCase>(
+    () => GetNewsListUseCase(getIt<INewsRepository>()),
+  );
+  getIt.registerLazySingleton<GetNewsDetailsUseCase>(
+    () => GetNewsDetailsUseCase(getIt<INewsRepository>()),
+  );
+  getIt.registerFactory<NewsListCubit>(
+    () => NewsListCubit(getIt<GetNewsListUseCase>()),
+  );
+  getIt.registerFactory<NewsDetailsCubit>(
+    () => NewsDetailsCubit(getIt<GetNewsDetailsUseCase>()),
+  );
+
+  // ---------------------------------------------------------------------------
+  // Regions Feature DI Setup
+  // ---------------------------------------------------------------------------
+  getIt.registerLazySingleton<IRegionsRemoteDataSource>(
+    () => RegionsRemoteDataSource(getIt<InetworkHelper>()),
+  );
+  getIt.registerLazySingleton<IRegionsRepository>(
+    () => RegionsRepositoryImpl(getIt<IRegionsRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GetRegionDetailsUseCase>(
+    () => GetRegionDetailsUseCase(getIt<IRegionsRepository>()),
+  );
+  getIt.registerFactory<RegionDetailsCubit>(
+    () => RegionDetailsCubit(getIt<GetRegionDetailsUseCase>()),
   );
 }

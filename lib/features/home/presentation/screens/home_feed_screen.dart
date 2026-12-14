@@ -7,11 +7,12 @@ import 'package:hekayat_3al_raf/core/routing/routes.dart';
 import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/bloc/home_cubit.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/bloc/home_state.dart';
+import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_regions_section.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_shimmer_loading.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_ambassadors_list.dart';
-import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_featured_card.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_hero_carousel.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_moments_list.dart';
+import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_news_list.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_podcast_list.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_section_header.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/home_share_cta_card.dart';
@@ -42,6 +43,7 @@ class HomeFeedScreen extends StatelessWidget {
             HomeSuccess(:final homeData) => ListView(
               padding: EdgeInsets.only(bottom: 120.h),
               children: [
+                // 1) Slider
                 HomeHeroCarousel(
                   slides: homeData.heroSlides,
                   onDiscoverTap: () =>
@@ -49,21 +51,69 @@ class HomeFeedScreen extends StatelessWidget {
                   onSubmitTap: () =>
                       context.read<MainCubit>().changeTab(MainTab.submit),
                 ),
-                if (homeData.featuredStory != null) ...[
-                  SizedBox(height: 24.h),
+
+                // 2) افتتاحية المشروع (Moments)
+                if (homeData.moments.isNotEmpty) ...[
+                  SizedBox(height: 32.h),
                   HomeSectionHeader(
-                    kicker: 'home.featured_kicker'.tr(),
-                    title: 'home.featured_title'.tr(),
+                    kicker: 'home.moments_kicker'.tr(),
+                    title: 'home.moments_title'.tr(),
+                    subtitle: 'home.moments_subtitle'.tr(),
+                    actionLabel: 'home.all'.tr(),
+                    onActionTap: () => context.push(Routes.moments),
                   ),
                   SizedBox(height: 14.h),
-                  HomeFeaturedCard(
-                    featured: homeData.featuredStory!,
-                    onTap: () => context.push(
-                      Routes.storyDetails,
-                      extra: {'id': homeData.featuredStory!.story.id},
-                    ),
+                  HomeMomentsList(
+                    moments: homeData.moments,
+                    onMomentTap: (index) {
+                      final moment = homeData.moments[index];
+                      context.push(
+                        Routes.momentDetails,
+                        extra: {'id': moment.id},
+                      );
+                    },
                   ),
                 ],
+
+                // 3) Regions
+                if (homeData.regions.isNotEmpty) ...[
+                  SizedBox(height: 32.h),
+                  HomeSectionHeader(
+                    kicker: 'home.regions_kicker'.tr(),
+                    title: 'home.regions_title'.tr(),
+                    subtitle: 'home.regions_subtitle'.tr(),
+                  ),
+                  SizedBox(height: 14.h),
+                  HomeRegionsSection(
+                    regions: homeData.regions,
+                    onRegionTap: (region) {
+                      context.push(
+                        Routes.regionDetails,
+                        extra: {'slug': region.id},
+                      );
+                    },
+                  ),
+                ],
+
+                // 4) أخبار المشروع (News)
+                if (homeData.news.isNotEmpty) ...[
+                  SizedBox(height: 32.h),
+                  HomeSectionHeader(
+                    kicker: 'home.news_kicker'.tr(),
+                    title: 'home.news_title'.tr(),
+                    actionLabel: 'home.all'.tr(),
+                    onActionTap: () => context.push(Routes.news),
+                  ),
+                  SizedBox(height: 14.h),
+                  HomeNewsList(
+                    news: homeData.news,
+                    onNewsTap: (item) {
+                      context.push(Routes.newsDetails, extra: {'id': item.id});
+                    },
+                  ),
+                ],
+
+                // 5) Stories (without featured story)
                 SizedBox(height: 32.h),
                 HomeSectionHeader(
                   kicker: 'home.top_stories_kicker'.tr(),
@@ -79,11 +129,14 @@ class HomeFeedScreen extends StatelessWidget {
                     context.push(Routes.storyDetails, extra: {'id': story.id});
                   },
                 ),
+
+                // 6) Podcast
                 if (homeData.podcastEpisodes.isNotEmpty) ...[
                   SizedBox(height: 32.h),
                   HomeSectionHeader(
                     kicker: 'home.podcast_episodes_kicker'.tr(),
                     title: 'home.podcast_episodes_title'.tr(),
+                    subtitle: 'home.podcast_episodes_subtitle'.tr(),
                     actionLabel: 'home.all'.tr(),
                     onActionTap: () => context.push(Routes.podcasts),
                   ),
@@ -98,6 +151,31 @@ class HomeFeedScreen extends StatelessWidget {
                     },
                   ),
                 ],
+
+                // 7) Theater
+                if (homeData.theater.isNotEmpty) ...[
+                  SizedBox(height: 32.h),
+                  HomeSectionHeader(
+                    kicker: 'home.theater_kicker'.tr(),
+                    title: 'home.theater_title'.tr(),
+                    subtitle: 'home.theater_subtitle'.tr(),
+                    actionLabel: 'home.all'.tr(),
+                    onActionTap: () => context.push(Routes.theater),
+                  ),
+                  SizedBox(height: 14.h),
+                  HomeMomentsList(
+                    moments: homeData.theater,
+                    onMomentTap: (index) {
+                      final item = homeData.theater[index];
+                      context.push(
+                        Routes.theaterDetails,
+                        extra: {'id': item.id},
+                      );
+                    },
+                  ),
+                ],
+
+                // Ambassadors
                 SizedBox(height: 32.h),
                 HomeSectionHeader(
                   kicker: 'home.ambassadors_kicker'.tr(),
@@ -116,57 +194,8 @@ class HomeFeedScreen extends StatelessWidget {
                     );
                   },
                 ),
-                if (homeData.moments.isNotEmpty) ...[
-                  SizedBox(height: 32.h),
-                  HomeSectionHeader(
-                    kicker: 'home.moments_kicker'.tr(),
-                    title: 'home.moments_title'.tr(),
-                    actionLabel: 'home.all'.tr(),
-                    onActionTap: () => context.push(Routes.moments),
-                  ),
-                  SizedBox(height: 14.h),
-                  HomeMomentsList(
-                    moments: homeData.moments,
-                    onMomentTap: (index) {
-                      final moment = homeData.moments[index];
-                      context.push(
-                        Routes.momentDetails,
-                        extra: {'id': moment.id},
-                      );
-                    },
-                  ),
-                ],
-                if (homeData.theater.isNotEmpty) ...[
-                  SizedBox(height: 32.h),
-                  HomeSectionHeader(
-                    kicker: 'home.theater_kicker'.tr(),
-                    title: 'home.theater_title'.tr(),
-                    actionLabel: 'home.all'.tr(),
-                    onActionTap: () => context.push(Routes.theater),
-                  ),
-                  SizedBox(height: 14.h),
-                  HomeMomentsList(
-                    moments: homeData.theater,
-                    onMomentTap: (index) {
-                      final item = homeData.theater[index];
-                      context.push(
-                        Routes.theaterDetails,
-                        extra: {'id': item.id},
-                      );
-                    },
-                  ),
-                ],
-                // TODO(Regions): Implement regions section when backend is ready.
-                // SizedBox(height: 32.h),
-                // HomeSectionHeader(
-                //   kicker: 'home.regions_kicker'.tr(),
-                //   title: 'home.regions_title'.tr(),
-                // ),
-                // SizedBox(height: 14.h),
-                // HomeRegionsSection(
-                //   regions: homeData.regions,
-                //   onRegionTap: (_) {},
-                // ),
+
+                // 8) Share CTA
                 SizedBox(height: 32.h),
                 HomeShareCtaCard(
                   onRecordVoiceTap: () {

@@ -70,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
     try {
       final configResult = await getIt<GetAppConfigUseCase>()();
       if (configResult case ApiSuccess(:final data)) {
-        if (Platform.isIOS && data.updateRequired) {
+        if (Platform.isIOS && (data.updateRequired || data.updateAvailable)) {
           isUpdateRequired = true;
           updateUrl = data.iosUrl;
         }

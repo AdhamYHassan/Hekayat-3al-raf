@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
@@ -17,11 +18,13 @@ import 'package:video_player/video_player.dart';
 class StoryVideoPlayerCard extends StatefulWidget {
   final String videoUrl;
   final String title;
+  final VoidCallback? onPlaybackError;
 
   const StoryVideoPlayerCard({
     super.key,
     required this.videoUrl,
     required this.title,
+    this.onPlaybackError,
   });
 
   @override
@@ -30,15 +33,27 @@ class StoryVideoPlayerCard extends StatefulWidget {
 
 class _StoryVideoPlayerCardState extends State<StoryVideoPlayerCard> {
   late final VideoPlayerCubit _cubit;
+  StreamSubscription<VideoPlaybackState>? _errorSub;
+  bool _reportedError = false;
 
   @override
   void initState() {
     super.initState();
-    _cubit = getIt<VideoPlayerCubit>()..loadVideo(widget.videoUrl);
+    _cubit = getIt<VideoPlayerCubit>();
+    if (widget.onPlaybackError != null) {
+      _errorSub = _cubit.stream.listen((state) {
+        if (!_reportedError && state.status == VideoStatus.error && mounted) {
+          _reportedError = true;
+          widget.onPlaybackError?.call();
+        }
+      });
+    }
+    _cubit.loadVideo(widget.videoUrl);
   }
 
   @override
   void dispose() {
+    _errorSub?.cancel();
     _cubit.close();
     super.dispose();
   }
@@ -50,6 +65,7 @@ class _StoryVideoPlayerCardState extends State<StoryVideoPlayerCard> {
       child: _VideoPlayerCardView(
         title: widget.title,
         cubit: _cubit,
+        hasErrorFallback: widget.onPlaybackError != null,
       ),
     );
   }
@@ -58,10 +74,12 @@ class _StoryVideoPlayerCardState extends State<StoryVideoPlayerCard> {
 class _VideoPlayerCardView extends StatefulWidget {
   final String title;
   final VideoPlayerCubit cubit;
+  final bool hasErrorFallback;
 
   const _VideoPlayerCardView({
     required this.title,
     required this.cubit,
+    this.hasErrorFallback = false,
   });
 
   @override
@@ -100,6 +118,16 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
             final controller = cubit.activeController;
 
             if (state.status == VideoStatus.error) {
+              if (widget.hasErrorFallback) {
+                return Container(
+                  height: 200.h,
+                  alignment: Alignment.center,
+                  child: const CircularProgressIndicator(
+                    color: ColorManager.gold,
+                    strokeWidth: 2,
+                  ),
+                );
+              }
               return Container(
                 height: 200.h,
                 alignment: Alignment.center,
@@ -143,7 +171,9 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                 children: [
                   // 1. Native Video Texture Surface
                   AspectRatio(
-                    aspectRatio: state.aspectRatio > 0 ? state.aspectRatio : 16 / 9,
+                    aspectRatio: state.aspectRatio > 0
+                        ? state.aspectRatio
+                        : 16 / 9,
                     child: VideoPlayer(controller),
                   ),
 
@@ -188,15 +218,21 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                               borderRadius: BorderRadius.circular(30.r),
                               child: ClipOval(
                                 child: BackdropFilter(
-                                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                  filter: ImageFilter.blur(
+                                    sigmaX: 8,
+                                    sigmaY: 8,
+                                  ),
                                   child: Container(
                                     width: 52.r,
                                     height: 52.r,
                                     decoration: BoxDecoration(
-                                      color: ColorManager.primaryDark.withValues(alpha: 0.65),
+                                      color: ColorManager.primaryDark
+                                          .withValues(alpha: 0.65),
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: ColorManager.gold.withValues(alpha: 0.8),
+                                        color: ColorManager.gold.withValues(
+                                          alpha: 0.8,
+                                        ),
                                         width: 1.5,
                                       ),
                                     ),
@@ -204,9 +240,11 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                                       child: Icon(
                                         state.status == VideoStatus.playing
                                             ? CupertinoIcons.pause_fill
-                                            : (state.status == VideoStatus.completed
-                                                ? CupertinoIcons.restart
-                                                : CupertinoIcons.play_arrow_solid),
+                                            : (state.status ==
+                                                      VideoStatus.completed
+                                                  ? CupertinoIcons.restart
+                                                  : CupertinoIcons
+                                                        .play_arrow_solid),
                                         color: ColorManager.goldLight,
                                         size: 24.sp,
                                       ),
@@ -226,34 +264,55 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                BlocBuilder<VideoPlayerCubit, VideoPlaybackState>(
+                                BlocBuilder<
+                                  VideoPlayerCubit,
+                                  VideoPlaybackState
+                                >(
                                   buildWhen: (prev, curr) =>
                                       prev.position != curr.position ||
                                       prev.duration != curr.duration,
                                   builder: (context, timeState) {
-                                    final totalMs = timeState.duration.inMilliseconds.toDouble();
+                                    final totalMs = timeState
+                                        .duration
+                                        .inMilliseconds
+                                        .toDouble();
                                     final maxVal = totalMs > 0 ? totalMs : 1.0;
 
                                     final currentVal = _isDragging
                                         ? _dragPositionMs.clamp(0.0, maxVal)
-                                        : timeState.position.inMilliseconds.toDouble().clamp(0.0, maxVal);
+                                        : timeState.position.inMilliseconds
+                                              .toDouble()
+                                              .clamp(0.0, maxVal);
 
                                     final displayDuration = _isDragging
-                                        ? Duration(milliseconds: _dragPositionMs.toInt())
+                                        ? Duration(
+                                            milliseconds: _dragPositionMs
+                                                .toInt(),
+                                          )
                                         : timeState.position;
 
                                     return Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         SliderTheme(
-                                          data: SliderTheme.of(context).copyWith(
-                                            trackHeight: 2.h,
-                                            thumbShape: RoundSliderThumbShape(enabledThumbRadius: 4.r),
-                                            overlayShape: RoundSliderOverlayShape(overlayRadius: 8.r),
-                                            activeTrackColor: ColorManager.gold,
-                                            inactiveTrackColor: ColorManager.paper400.withValues(alpha: 0.3),
-                                            thumbColor: ColorManager.gold,
-                                          ),
+                                          data: SliderTheme.of(context)
+                                              .copyWith(
+                                                trackHeight: 2.h,
+                                                thumbShape:
+                                                    RoundSliderThumbShape(
+                                                      enabledThumbRadius: 4.r,
+                                                    ),
+                                                overlayShape:
+                                                    RoundSliderOverlayShape(
+                                                      overlayRadius: 8.r,
+                                                    ),
+                                                activeTrackColor:
+                                                    ColorManager.gold,
+                                                inactiveTrackColor: ColorManager
+                                                    .paper400
+                                                    .withValues(alpha: 0.3),
+                                                thumbColor: ColorManager.gold,
+                                              ),
                                           child: Slider(
                                             value: currentVal,
                                             min: 0.0,
@@ -265,16 +324,25 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                                               });
                                             },
                                             onChanged: (v) {
-                                              setState(() => _dragPositionMs = v);
+                                              setState(
+                                                () => _dragPositionMs = v,
+                                              );
                                             },
                                             onChangeEnd: (v) {
-                                              setState(() => _isDragging = false);
-                                              cubit.seek(Duration(milliseconds: v.toInt()));
+                                              setState(
+                                                () => _isDragging = false,
+                                              );
+                                              cubit.seek(
+                                                Duration(
+                                                  milliseconds: v.toInt(),
+                                                ),
+                                              );
                                             },
                                           ),
                                         ),
                                         Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               _formatDuration(displayDuration),
@@ -286,11 +354,15 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                                             Row(
                                               children: [
                                                 Text(
-                                                  _formatDuration(timeState.duration),
-                                                  style: AppFonts.ibmPlexSansArabic(
-                                                    color: ColorManager.paper400,
-                                                    fontSize: 10.sp,
+                                                  _formatDuration(
+                                                    timeState.duration,
                                                   ),
+                                                  style:
+                                                      AppFonts.ibmPlexSansArabic(
+                                                        color: ColorManager
+                                                            .paper400,
+                                                        fontSize: 10.sp,
+                                                      ),
                                                 ),
                                                 SizedBox(width: 4.w),
                                                 Material(
@@ -302,20 +374,31 @@ class _VideoPlayerCardViewState extends State<_VideoPlayerCardView> {
                                                         rootNavigator: true,
                                                       ).push(
                                                         MaterialPageRoute(
-                                                          fullscreenDialog: true,
-                                                          builder: (_) => FullScreenVideoScreen(
-                                                            cubit: widget.cubit,
-                                                            title: widget.title,
-                                                          ),
+                                                          fullscreenDialog:
+                                                              true,
+                                                          builder: (_) =>
+                                                              FullScreenVideoScreen(
+                                                                cubit: widget
+                                                                    .cubit,
+                                                                title: widget
+                                                                    .title,
+                                                              ),
                                                         ),
                                                       );
                                                     },
-                                                    borderRadius: BorderRadius.circular(20.r),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          20.r,
+                                                        ),
                                                     child: Padding(
-                                                      padding: EdgeInsets.all(6.r),
+                                                      padding: EdgeInsets.all(
+                                                        6.r,
+                                                      ),
                                                       child: Icon(
-                                                        CupertinoIcons.fullscreen,
-                                                        color: ColorManager.gold,
+                                                        CupertinoIcons
+                                                            .fullscreen,
+                                                        color:
+                                                            ColorManager.gold,
                                                         size: 20.sp,
                                                       ),
                                                     ),

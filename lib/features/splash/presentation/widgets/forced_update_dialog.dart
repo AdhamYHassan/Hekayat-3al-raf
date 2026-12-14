@@ -7,6 +7,8 @@ import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
 class ForcedUpdateDialog extends StatelessWidget {
   static const String defaultAppStoreUrl =
       'https://apps.apple.com/us/app/hekayat-3al-raf/id6836494928';
+  static const String defaultPlayStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.beefirst.hekayat3alraf';
 
   final String? updateUrl;
 
@@ -44,9 +46,9 @@ class ForcedUpdateDialog extends StatelessWidget {
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () async {
-              String targetUrl = updateUrl != null && updateUrl!.trim().isNotEmpty
+              final targetUrl = updateUrl != null && updateUrl!.trim().isNotEmpty
                   ? updateUrl!.trim()
-                  : (Platform.isIOS ? defaultAppStoreUrl : defaultAppStoreUrl);
+                  : (Platform.isIOS ? defaultAppStoreUrl : defaultPlayStoreUrl);
 
               final uri = Uri.parse(targetUrl);
               if (await canLaunchUrl(uri)) {

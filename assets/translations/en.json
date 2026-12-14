@@ -145,18 +145,25 @@
     "all": "View all",
     "featured_kicker": "Story of the Month",
     "featured_title": "Featured Narrative",
-    "top_stories_kicker": "Authentic Stories",
+    "top_stories_kicker": "Discover",
     "top_stories_title": "Selected from Memory",
     "ambassadors_kicker": "Cultural Ambassadors",
     "ambassadors_title": "Trusted Voices of History",
-    "regions_kicker": "Regional Archives",
-    "regions_title": "Stories by Region",
-    "moments_kicker": "Moments",
-    "moments_title": "Platform Moments",
-    "theater_kicker": "Theater",
-    "theater_title": "Theater",
-    "podcast_episodes_kicker": "Listen & Watch",
-    "podcast_episodes_title": "Hekayat Podcast",
+    "regions_kicker": "A Journey Across the Arab World",
+    "regions_title": "Stories from everywhere...",
+    "regions_subtitle": "The dialect changes from country to country, but the longing is one, the joy is one, and the ache of parting is one.",
+    "moments_kicker": "From the Heart of the Event",
+    "moments_title": "The project's opening",
+    "moments_subtitle": "Photos and scenes from the day the story began.",
+    "theater_kicker": "On Stage",
+    "theater_title": "Hekayat 3al Raf Theater",
+    "theater_subtitle": "Real stories, retold anew on stage.",
+    "news_kicker": "News",
+    "news_title": "Project News",
+    "news_video_badge": "Video",
+    "podcast_episodes_kicker": "Audio & Video Podcast",
+    "podcast_episodes_title": "Hekayat 3al Raf Podcast",
+    "podcast_episodes_subtitle": "Real stories and faces carrying experiences worth telling.",
     "podcast_tag": "Podcast",
     "podcast_kicker": "Oral Archive Network",
     "podcast_body": "Audio recording preserves authentic tone, raw emotions, and living memories before they fade.",
@@ -175,16 +182,27 @@
     "about_episode": "About Episode",
     "episode_photos": "Episode Photos Gallery",
     "more_episodes": "More Episodes",
-    "details_load_error": "Failed to load podcast episode details"
+    "details_load_error": "Failed to load podcast episode details",
+    "share_message": "Watch \"{title}\" on Hekayat 3al Raf Podcast:\n{url}"
   },
   "moments": {
     "kind_photo": "Photo",
     "kind_video": "Video",
     "tap_to_view_fullscreen": "Tap to view fullscreen",
-    "more_moments": "More Moments"
+    "more_moments": "More Moments",
+    "share_message": "Watch \"{title}\" on Hekayat 3al Raf:\n{url}"
   },
   "theater": {
-    "more_items": "More from Theater"
+    "more_items": "More from Theater",
+    "share_message": "Watch \"{title}\" on Hekayat 3al Raf Theater:\n{url}"
+  },
+  "regions": {
+    "kicker": "Stories from everywhere",
+    "stories_from": "Stories from {}",
+    "video_kicker": "Video from {}",
+    "video_title": "A story from the heart of {}",
+    "video_coming_soon": "Video for this place is coming soon.",
+    "other_places": "Other Places"
   },
   "settings": {
     "title": "Settings",

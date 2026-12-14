@@ -5,7 +5,7 @@ import 'package:hekayat_3al_raf/features/podcast/domain/entities/podcast_details
 /// Contract boundary for podcast data operations.
 /// Follows Interface Segregation and Dependency Inversion (DIP).
 abstract interface class IPodcastRepository {
-  Future<ApiResult<PodcastDetailsEntity>> getPodcastDetails(int id);
+  Future<ApiResult<PodcastDetailsEntity>> getPodcastDetails(String id);
   Future<ApiResult<PaginatedPodcastsEntity>> getPodcastsList({
     int limit = 10,
     int offset = 0,

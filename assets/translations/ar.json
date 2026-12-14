@@ -145,18 +145,25 @@
     "all": "الكل",
     "featured_kicker": "حكاية الشهر",
     "featured_title": "القصة المميزة",
-    "top_stories_kicker": "الأكثر تأثيرًا",
+    "top_stories_kicker": "اكتشف",
     "top_stories_title": "أفضل ٨ حكايات",
     "ambassadors_kicker": "أصوات المنصة",
     "ambassadors_title": "السفراء",
-    "regions_kicker": "من كل بلد",
-    "regions_title": "حكايات حسب المنطقة",
-    "moments_kicker": "لحظات",
-    "moments_title": "أرشيف اللحظات",
-    "theater_kicker": "المسرح",
-    "theater_title": "المسرح",
-    "podcast_episodes_kicker": "استمع وشاهد",
-    "podcast_episodes_title": "بودكاست حكايات",
+    "regions_kicker": "رحلة في العالم العربي",
+    "regions_title": "حكايات من كل مكان...",
+    "regions_subtitle": "اللهجة بتتغير من بلد لبلد، لكن الحنين واحد، والفرحة واحدة، ووجع الفراق واحد.",
+    "moments_kicker": "من قلب الحدث",
+    "moments_title": "افتتاحية المشروع",
+    "moments_subtitle": "صور ومشاهد من يوم بدأت فيه الحكاية.",
+    "theater_kicker": "على خشبة المسرح",
+    "theater_title": "مسرح حكايات على الرف",
+    "theater_subtitle": "حكايات حقيقية، بتتحكي من جديد على المسرح.",
+    "news_kicker": "الأخبار",
+    "news_title": "أخبار المشروع",
+    "news_video_badge": "فيديو",
+    "podcast_episodes_kicker": "بودكاست بالصوت والصورة",
+    "podcast_episodes_title": "بودكاست حكايات على الرف",
+    "podcast_episodes_subtitle": "حكايات حقيقية، ووجوه تحمل تجارب تستحق أن تُروى.",
     "podcast_tag": "بودكاست",
     "podcast_kicker": "فرصة البودكاست",
     "podcast_body": "من بين الحكايات اللي بتوصلنا، هنختار حكاية مميزة، وصاحبها هيكون ضيفنا في حلقة خاصة من البودكاست.",
@@ -178,16 +185,27 @@
     "about_episode": "عن الحلقة",
     "episode_photos": "معرض صور الحلقة",
     "more_episodes": "حلقات أخرى",
-    "details_load_error": "حدث خطأ أثناء تحميل تفاصيل البودكاست"
+    "details_load_error": "حدث خطأ أثناء تحميل تفاصيل البودكاست",
+    "share_message": "شاهد حلقة \"{title}\" من بودكاست حكايات على الرف:\n{url}"
   },
   "moments": {
     "kind_photo": "صورة",
     "kind_video": "فيديو",
     "tap_to_view_fullscreen": "اضغط للعرض بالشاشة الكاملة",
-    "more_moments": "لحظات أخرى"
+    "more_moments": "لحظات أخرى",
+    "share_message": "شاهد \"{title}\" على حكايات على الرف:\n{url}"
   },
   "theater": {
-    "more_items": "عروض أخرى من المسرح"
+    "more_items": "عروض أخرى من المسرح",
+    "share_message": "شاهد \"{title}\" من مسرح حكايات على الرف:\n{url}"
+  },
+  "regions": {
+    "kicker": "حكايات من كل مكان",
+    "stories_from": "حكايات من {}",
+    "video_kicker": "فيديو من {}",
+    "video_title": "حكاية من قلب {}",
+    "video_coming_soon": "فيديو المكان ده جاي قريب.",
+    "other_places": "أماكن تانية"
   },
   "settings": {
     "title": "الإعدادات",

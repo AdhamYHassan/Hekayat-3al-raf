@@ -16,6 +16,9 @@ import 'package:hekayat_3al_raf/features/home/domain/entities/home_extra_entitie
 import 'package:hekayat_3al_raf/features/home/presentation/widgets/moment_viewer_screen.dart';
 import 'package:hekayat_3al_raf/features/moments/presentation/screens/moment_details_screen.dart';
 import 'package:hekayat_3al_raf/features/moments/presentation/screens/moments_screen.dart';
+import 'package:hekayat_3al_raf/features/news/presentation/screens/news_details_screen.dart';
+import 'package:hekayat_3al_raf/features/news/presentation/screens/news_screen.dart';
+import 'package:hekayat_3al_raf/features/regions/presentation/screens/region_details_screen.dart';
 import 'package:hekayat_3al_raf/features/podcast/presentation/screens/podcast_details_screen.dart';
 import 'package:hekayat_3al_raf/features/podcast/presentation/screens/podcasts_screen.dart';
 import 'package:hekayat_3al_raf/features/profile/domain/entities/profile_user_entity.dart';
@@ -180,7 +183,28 @@ class AppRouter {
         path: Routes.podcastDetails,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
-          final podcastId = extra?['id'] as int? ?? 0;
+          final podcastId = extra?['id']?.toString() ?? '';
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: PodcastDetailsScreen(podcastId: podcastId),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.podcastDeepLink,
+        pageBuilder: (context, state) {
+          final podcastId = state.pathParameters['id'] ?? '';
+          if (podcastId.isEmpty) {
+            return _buildPageWithTransition(
+              context: context,
+              state: state,
+              child: BlocProvider<HomeCubit>.value(
+                value: getIt<HomeCubit>(),
+                child: const MainScreen(),
+              ),
+            );
+          }
           return _buildPageWithTransition(
             context: context,
             state: state,
@@ -217,7 +241,28 @@ class AppRouter {
         path: Routes.momentDetails,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
-          final momentId = extra?['id'] as int? ?? 0;
+          final momentId = extra?['id']?.toString() ?? '';
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: MomentDetailsScreen(momentId: momentId),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.momentDeepLink,
+        pageBuilder: (context, state) {
+          final momentId = state.pathParameters['id'] ?? '';
+          if (momentId.isEmpty) {
+            return _buildPageWithTransition(
+              context: context,
+              state: state,
+              child: BlocProvider<HomeCubit>.value(
+                value: getIt<HomeCubit>(),
+                child: const MainScreen(),
+              ),
+            );
+          }
           return _buildPageWithTransition(
             context: context,
             state: state,
@@ -237,7 +282,31 @@ class AppRouter {
         path: Routes.theaterDetails,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
-          final theaterId = extra?['id'] as int? ?? 0;
+          final theaterId = extra?['id']?.toString() ?? '';
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: MomentDetailsScreen(
+              momentId: theaterId,
+              isTheater: true,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.theaterDeepLink,
+        pageBuilder: (context, state) {
+          final theaterId = state.pathParameters['id'] ?? '';
+          if (theaterId.isEmpty) {
+            return _buildPageWithTransition(
+              context: context,
+              state: state,
+              child: BlocProvider<HomeCubit>.value(
+                value: getIt<HomeCubit>(),
+                child: const MainScreen(),
+              ),
+            );
+          }
           return _buildPageWithTransition(
             context: context,
             state: state,
@@ -255,6 +324,38 @@ class AppRouter {
           state: state,
           child: const MomentsScreen(isTheater: true),
         ),
+      ),
+      GoRoute(
+        path: Routes.newsDetails,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final newsId = extra?['id'] as int? ?? 0;
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: NewsDetailsScreen(newsId: newsId),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.news,
+        pageBuilder: (context, state) => _buildPageWithTransition(
+          context: context,
+          state: state,
+          child: const NewsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.regionDetails,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final slug = extra?['slug'] as String? ?? '';
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: RegionDetailsScreen(regionSlug: slug),
+          );
+        },
       ),
       GoRoute(
         path: Routes.contactUs,

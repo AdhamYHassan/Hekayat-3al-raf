@@ -5,18 +5,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hekayat_3al_raf/core/di/dependency_injection.dart';
+import 'package:hekayat_3al_raf/core/helpers/app_share_helper.dart';
 import 'package:hekayat_3al_raf/core/routing/routes.dart';
 import 'package:hekayat_3al_raf/core/theming/colors_manager.dart';
 import 'package:hekayat_3al_raf/core/theming/font_manager.dart';
 import 'package:hekayat_3al_raf/core/widgets/app_cached_network_image.dart';
+import 'package:hekayat_3al_raf/core/widgets/app_share_icon_button.dart';
 import 'package:hekayat_3al_raf/features/home/domain/entities/home_extra_entities.dart';
+import 'package:hekayat_3al_raf/features/moments/domain/entities/moment_details_entity.dart';
 import 'package:hekayat_3al_raf/features/moments/presentation/bloc/moment_details_cubit.dart';
 import 'package:hekayat_3al_raf/features/moments/presentation/bloc/moment_details_state.dart';
 import 'package:hekayat_3al_raf/features/podcast/presentation/widgets/podcast_smart_video_player_card.dart';
 import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_detail_header.dart';
 
 class MomentDetailsScreen extends StatelessWidget {
-  final int momentId;
+  final String momentId;
   final bool isTheater;
 
   const MomentDetailsScreen({
@@ -134,6 +137,11 @@ class _MomentDetailsView extends StatelessWidget {
                                 ),
                               ),
                             ],
+                            const Spacer(),
+                            AppShareIconButton(
+                              onTap: (btnContext) =>
+                                  _shareMoment(btnContext, moment),
+                            ),
                           ],
                         ),
                         SizedBox(height: 12.h),
@@ -358,6 +366,29 @@ class _MomentDetailsView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _shareMoment(
+    BuildContext context,
+    MomentDetailsEntity moment,
+  ) async {
+    final lang = context.locale.languageCode;
+    final segment = isTheater ? 'theater' : 'moments';
+    final url = moment.webUrl.isNotEmpty
+        ? moment.webUrl
+        : 'https://hekayat3alraf.com/$lang/$segment/${moment.id}/';
+    final title = moment.title.trim().isNotEmpty
+        ? moment.title.trim()
+        : (isTheater ? 'home.theater_title'.tr() : 'home.moments_title'.tr());
+    final messageKey = isTheater
+        ? 'theater.share_message'
+        : 'moments.share_message';
+
+    await AppShareHelper.shareText(
+      context: context,
+      text: messageKey.tr(namedArgs: {'title': title, 'url': url}),
+      subject: title,
     );
   }
 }

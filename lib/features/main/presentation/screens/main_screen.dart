@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hekayat_3al_raf/core/di/dependency_injection.dart';
 import 'package:hekayat_3al_raf/core/helpers/in_app_update_helper.dart';
+import 'package:hekayat_3al_raf/features/splash/presentation/widgets/forced_update_dialog.dart';
 import 'package:hekayat_3al_raf/features/ambassadors/presentation/screens/ambassadors_screen.dart';
 import 'package:hekayat_3al_raf/features/home/presentation/screens/home_feed_screen.dart';
 import 'package:hekayat_3al_raf/features/more/presentation/screens/more_screen.dart';
@@ -23,10 +24,17 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    // Check for in-app updates silently in the background on Android launch
+    // Check for in-app updates on Android launch; block with dialog if denied
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      InAppUpdateHelper.checkForUpdate();
+      _checkAndroidUpdate();
     });
+  }
+
+  Future<void> _checkAndroidUpdate() async {
+    final shouldShowBlockingDialog = await InAppUpdateHelper.checkForUpdate();
+    if (shouldShowBlockingDialog && mounted) {
+      await ForcedUpdateDialog.show(context);
+    }
   }
 
   @override

@@ -8,7 +8,7 @@ class GetPodcastDetailsUseCase {
 
   const GetPodcastDetailsUseCase(this._repository);
 
-  Future<ApiResult<PodcastDetailsEntity>> call(int id) {
+  Future<ApiResult<PodcastDetailsEntity>> call(String id) {
     return _repository.getPodcastDetails(id);
   }
 }

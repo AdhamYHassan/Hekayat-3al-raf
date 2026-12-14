@@ -9,7 +9,7 @@ class PodcastRemoteDataSource implements IPodcastRemoteDataSource {
   const PodcastRemoteDataSource(this._networkHelper);
 
   @override
-  Future<PodcastDetailsResponseDto> getPodcastDetails(int id) async {
+  Future<PodcastDetailsResponseDto> getPodcastDetails(String id) async {
     final response = await _networkHelper.get('podcast/$id/');
     return PodcastDetailsResponseDto.fromJson(
       response.data as Map<String, dynamic>,

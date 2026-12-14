@@ -49,6 +49,30 @@
                     android:scheme="https"
                     android:host="hekayat3alraf.com"
                     android:pathPrefix="/en/stories/" />
+                <data
+                    android:scheme="https"
+                    android:host="hekayat3alraf.com"
+                    android:pathPrefix="/ar/podcast/" />
+                <data
+                    android:scheme="https"
+                    android:host="hekayat3alraf.com"
+                    android:pathPrefix="/en/podcast/" />
+                <data
+                    android:scheme="https"
+                    android:host="hekayat3alraf.com"
+                    android:pathPrefix="/ar/moments/" />
+                <data
+                    android:scheme="https"
+                    android:host="hekayat3alraf.com"
+                    android:pathPrefix="/en/moments/" />
+                <data
+                    android:scheme="https"
+                    android:host="hekayat3alraf.com"
+                    android:pathPrefix="/ar/theater/" />
+                <data
+                    android:scheme="https"
+                    android:host="hekayat3alraf.com"
+                    android:pathPrefix="/en/theater/" />
             </intent-filter>
         </activity>
 

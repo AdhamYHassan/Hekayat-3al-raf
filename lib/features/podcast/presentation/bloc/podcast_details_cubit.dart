@@ -9,7 +9,7 @@ class PodcastDetailsCubit extends Cubit<PodcastDetailsState> {
   PodcastDetailsCubit(this._getPodcastDetailsUseCase)
       : super(const PodcastDetailsState());
 
-  Future<void> loadPodcastDetails(int id) async {
+  Future<void> loadPodcastDetails(String id) async {
     emit(state.copyWith(status: PodcastDetailsStatus.loading));
 
     final result = await _getPodcastDetailsUseCase(id);

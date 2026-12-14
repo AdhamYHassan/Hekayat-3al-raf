@@ -7,7 +7,7 @@ class GetMomentDetailsUseCase {
 
   const GetMomentDetailsUseCase(this._repository);
 
-  Future<ApiResult<MomentDetailsEntity>> call(int id) {
+  Future<ApiResult<MomentDetailsEntity>> call(String id) {
     return _repository.getMomentDetails(id);
   }
 }

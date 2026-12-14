@@ -9,14 +9,14 @@ class MomentsRepositoryImpl implements IMomentsRepository {
   final IMomentsRemoteDataSource _remoteDataSource;
 
   // In-Memory cache with 5-minute TTL
-  final Map<int, (MomentDetailsEntity, DateTime)> _detailsCache = {};
+  final Map<String, (MomentDetailsEntity, DateTime)> _detailsCache = {};
   (PaginatedMomentsEntity, DateTime)? _listInitialPageCache;
   static const Duration _cacheTtl = Duration(minutes: 5);
 
   MomentsRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<ApiResult<MomentDetailsEntity>> getMomentDetails(int id) async {
+  Future<ApiResult<MomentDetailsEntity>> getMomentDetails(String id) async {
     final now = DateTime.now();
 
     if (_detailsCache.containsKey(id)) {

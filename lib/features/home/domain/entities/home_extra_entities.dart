@@ -131,3 +131,32 @@ class MomentFeedItemEntity extends Equatable {
       ];
 }
 
+/// Entity representing a platform news video item on the home screen.
+class NewsFeedItemEntity extends Equatable {
+  final int id;
+  final String title;
+  final String description;
+  final String? imageUrl;
+  final String? videoUrl;
+  final String created;
+
+  const NewsFeedItemEntity({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.imageUrl,
+    this.videoUrl,
+    required this.created,
+  });
+
+  @override
+  List<Object?> get props => [
+        id,
+        title,
+        description,
+        imageUrl,
+        videoUrl,
+        created,
+      ];
+}
+

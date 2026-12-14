@@ -9,13 +9,13 @@ class PodcastRepositoryImpl implements IPodcastRepository {
   final IPodcastRemoteDataSource _remoteDataSource;
 
   // In-Memory cache with 5-minute TTL
-  final Map<int, (PodcastDetailsEntity, DateTime)> _cache = {};
+  final Map<String, (PodcastDetailsEntity, DateTime)> _cache = {};
   static const Duration _cacheTtl = Duration(minutes: 5);
 
   PodcastRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<ApiResult<PodcastDetailsEntity>> getPodcastDetails(int id) async {
+  Future<ApiResult<PodcastDetailsEntity>> getPodcastDetails(String id) async {
     final now = DateTime.now();
 
     // 1. Check in-memory cache

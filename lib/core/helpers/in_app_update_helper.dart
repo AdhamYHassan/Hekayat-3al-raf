@@ -9,21 +9,27 @@ import 'package:in_app_update/in_app_update.dart';
 class InAppUpdateHelper {
   InAppUpdateHelper._();
 
-  /// Checks for Google Play update and triggers flexible/immediate update if available.
-  static Future<void> checkForUpdate() async {
+  /// Checks for a Google Play update and triggers an immediate update.
+  /// Returns `true` if an update is available but the user denied/cancelled it
+  /// (or immediate update is disallowed), so the UI can show a blocking dialog.
+  static Future<bool> checkForUpdate() async {
     // In-app update is strictly an Android Play Store feature
-    if (kIsWeb || !Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return false;
 
     try {
       final updateInfo = await InAppUpdate.checkForUpdate();
 
       if (updateInfo.updateAvailability == UpdateAvailability.updateAvailable) {
         if (updateInfo.immediateUpdateAllowed) {
-          await InAppUpdate.performImmediateUpdate();
+          final result = await InAppUpdate.performImmediateUpdate();
+          return result != AppUpdateResult.success;
         }
+        return true;
       }
+      return false;
     } catch (e) {
       debugPrint('[InAppUpdateHelper] Update check skipped or failed: $e');
+      return false;
     }
   }
 }

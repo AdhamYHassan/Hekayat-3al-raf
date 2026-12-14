@@ -19,7 +19,7 @@ import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_medi
     as hero;
 import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_player_card.dart';
 import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_feedback_vote_section.dart';
-import 'package:hekayat_3al_raf/features/stories/presentation/widgets/story_video_player_card.dart';
+import 'package:hekayat_3al_raf/features/podcast/presentation/widgets/podcast_smart_video_player_card.dart';
 import 'package:hekayat_3al_raf/core/helpers/app_share_helper.dart';
 
 class StoryDetailsScreen extends StatelessWidget {
@@ -202,9 +202,10 @@ class _StoryDetailsView extends StatelessWidget {
                         if (story.mediaType == StoryMediaType.video &&
                             media.video != null &&
                             media.video!.isNotEmpty) ...[
-                          StoryVideoPlayerCard(
+                          PodcastSmartVideoPlayerCard(
                             title: story.title,
                             videoUrl: media.video!,
+                            thumbnailUrl: story.coverImage,
                           ),
                           SizedBox(height: 16.h),
                         ] else if (story.mediaType == StoryMediaType.audio &&
